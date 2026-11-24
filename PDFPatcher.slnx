@@ -10,7 +10,7 @@
     <File Path=".gitignore" />
     <File Path="README.md" />
   </Folder>
-  <Project Path="App/PDFPatcher.csproj">
+  <Project Path="App/PDFPatcher.csproj" Id="77a9fbd2-fb25-4590-864a-64a01a8724c4">
     <Platform Project="x86" />
     <Build Solution="*|x64" Project="false" />
     <Build Solution="Release|Any CPU" Project="false" />
