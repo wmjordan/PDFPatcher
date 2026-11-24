@@ -1216,6 +1216,9 @@ internal sealed class ViewerControl : ImageBoxEx
 		}
 		if (py != 0) {
 			py = bound.Height - (py - bound.Y0);
+			if (!h && Math.Abs(py - bound.Y0) < 0.001f) {
+				op.Y += _LayoutProvider.IsReverse ? __pageMargin : -__pageMargin;
+			}
 		}
 		var z = GetZoomFactorForPage(bound);
 		ScrollTo(
