@@ -74,14 +74,14 @@ Gets value from dictionary.
 Gets underlying bytes in a PDF string.
 </summary>
         </member>
-        <member name="P:MuPDF.PdfObject.TypeKind">
-            <summary>
-Provides direct object kind info.
-</summary>
-        </member>
         <member name="P:MuPDF.PdfObject.IsDirty">
             <summary>
 Gets or sets whether this object is dirty (modified).
+</summary>
+        </member>
+        <member name="P:MuPDF.PdfObject.TypeKind">
+            <summary>
+Provides direct object kind info.
 </summary>
         </member>
         <member name="T:MuPDF.PdfObject">
@@ -94,107 +94,65 @@ Encapsulates the PDF obj used by MuPDF
 Encapsulates the file stream used by MuPDF
 </summary>
         </member>
-        <member name="M:MuPDF.CompressedBuffer.Open">
-            <summary>Open a stream to read decompressed data from this compressed buffer.</summary>
-        </member>
-        <member name="P:MuPDF.CompressedBuffer.Size">
-            <summary>
-Returns storage size used for this compressed buffer (in bytes).
-</summary>
-        </member>
-        <member name="M:MuPDF.Buffer.FromArray(System.Byte[])">
-            <summary>
-Create a Buffer from managed bytes (copies data).
-</summary>
-        </member>
-        <member name="M:MuPDF.Buffer.Extract">
-            <summary>
-Extracts buffer contents: makes a managed copy and leaves native buffer empty.
-</summary>
-        </member>
-        <member name="M:MuPDF.Buffer.GetString">
-            <summary>
-Return buffer contents as a UTF8 string (uses zero-terminated data).
-May return empty string for binary data.
-</summary>
-        </member>
-        <member name="M:MuPDF.Buffer.Terminate">
-            <summary>
-Ensure buffer is zero-terminated (useful if treated as C string).
-</summary>
-        </member>
-        <member name="M:MuPDF.Buffer.Clear">
-            <summary>
-Clear buffer contents (keeps capacity).
-</summary>
-        </member>
-        <member name="M:MuPDF.Buffer.Append(System.Byte[])">
-            <summary>
-Append bytes to buffer.
-</summary>
-        </member>
-        <member name="M:MuPDF.Buffer.ToArray">
-            <summary>
-Returns a managed copy of buffer contents.
-</summary>
-        </member>
-        <member name="P:MuPDF.Buffer.Length">
-            <summary>Gets current size of buffer in bytes.</summary>
+        <member name="M:MuPDF.WriterOptions.GetNormalMode">
+            <summary>Returns a setting that compress fonts, images and content streams, garbage collecting unused objects.</summary>
         </member>
         <member name="F:MuPDF.WriterOptions.AddLabels">
-            <summary>
-Add labels to each object showing how it can be reached from the Root.
-</summary>
+            <summary>Add labels to each object showing how it can be reached from the Root.</summary>
         </member>
         <member name="F:MuPDF.WriterOptions.CompressionEffort">
-            <summary>
-0: Default, 1: min, 100: max
-</summary>
+            <summary>0: Default, 1: min, 100: max</summary>
+        </member>
+        <member name="F:MuPDF.WriterOptions.UseObjectStreams">
+            <summary>Compress xref table.</summary>
+        </member>
+        <member name="F:MuPDF.WriterOptions.PreserveMetadata">
+            <summary>When cleaning, preserve metadata unchanged.</summary>
+        </member>
+        <member name="F:MuPDF.WriterOptions.Snapshot">
+            <summary>Do not use directly. Use the snapshot functions.</summary>
         </member>
         <member name="F:MuPDF.WriterOptions.Permissions">
-            <summary>
-Document encryption permissions.
-</summary>
+            <summary>Document encryption permissions.</summary>
+        </member>
+        <member name="F:MuPDF.WriterOptions.DoNotRegenerateId">
+            <summary>Don't regenerate ID if set (used for clean).</summary>
+        </member>
+        <member name="F:MuPDF.WriterOptions.Appearance">
+            <summary>(Re)create appearance streams.</summary>
+        </member>
+        <member name="F:MuPDF.WriterOptions.Sanitize">
+            <summary>Sanitize content streams.</summary>
+        </member>
+        <member name="F:MuPDF.WriterOptions.Clean">
+            <summary>Clean content streams.</summary>
+        </member>
+        <member name="F:MuPDF.WriterOptions.Linear">
+            <summary>Write linearised.</summary>
         </member>
         <member name="F:MuPDF.WriterOptions.Garbage">
-            <summary>
-Garbage collect objects before saving.
-</summary>
+            <summary>Garbage collect objects before saving.</summary>
         </member>
         <member name="F:MuPDF.WriterOptions.Decompress">
-            <summary>
-Decompress streams (except when compressing images/fonts).
-</summary>
+            <summary>Decompress streams (except when compressing images/fonts).</summary>
         </member>
         <member name="F:MuPDF.WriterOptions.CompressFonts">
-            <summary>
-Compress (or leave compressed) font streams.
-</summary>
+            <summary>Compress (or leave compressed) font streams.</summary>
         </member>
         <member name="F:MuPDF.WriterOptions.CompressImages">
-            <summary>
-Compress (or leave compressed) image streams.
-</summary>
+            <summary>Compress (or leave compressed) image streams.</summary>
         </member>
         <member name="F:MuPDF.WriterOptions.CompressionMode">
-            <summary>
-Compress streams.
-</summary>
+            <summary>Compress streams.</summary>
         </member>
         <member name="F:MuPDF.WriterOptions.Ascii">
-            <summary>
-ASCII hex encode binary streams.
-</summary>
+            <summary>ASCII hex encode binary streams.</summary>
         </member>
         <member name="F:MuPDF.WriterOptions.Pretty">
-            <summary>
-Pretty-print dictionaries and arrays.
-</summary>
+            <summary>Pretty-print dictionaries and arrays.</summary>
         </member>
         <member name="F:MuPDF.WriterOptions.Incremental">
-            <summary>
-Write just the changed objects.
-</summary>
+            <summary>Write just the changed objects.</summary>
         </member>
         <member name="M:MuPDF.Document.UpdateObject(System.Int32,MuPDF.PdfObject)">
             <summary>
@@ -215,22 +173,21 @@ Returns true if 'obj' is an indirect reference to an object that is held by the 
 </summary>
             <param name="obj">The object to check.</param>
         </member>
+        <member name="M:MuPDF.Document.LoadImage(MuPDF.PdfReference)">
+            <summary>Loads the image from a PDF indirect reference. Returns null if <paramref name="imgRef" /> is not an image.</summary>
+        </member>
         <member name="M:MuPDF.Document.LoadNameTree(MuPDF.PdfNames)">
             <summary>
 Loads a name tree, flattening it into a single dictionary.
 </summary>
-            <param name="name">The name tree to load, for instance <see cref="!:PdfNames.Dest" />.</param>
+            <param name="name">The name tree to load, for instance <c>PdfNames.Dest</c>.</param>
         </member>
         <member name="M:MuPDF.Document.DeletePageLabel(System.Int32)">
-            <summary>
-Deletes page label from page <paramref name="index" />.
-</summary>
+            <summary>Deletes page label from page <paramref name="index" />.</summary>
             <param name="index">The page index (numbered from 0).</param>
         </member>
         <member name="M:MuPDF.Document.SetPageLabel(System.Int32,MuPDF.PageLabelStyle,System.String,System.Int32)">
-            <summary>
-Sets page label from page <paramref name="index" />.
-</summary>
+            <summary>Sets page label from page <paramref name="index" />.</summary>
             <param name="index">The page index (numbered from 0).</param>
             <param name="style">The label style.</param>
             <param name="prefix">The prefix of the page label.</param>
@@ -285,16 +242,12 @@ Gets only the <see cref="T:MuPDF.PdfDictionary" /> object without loading resour
             <returns>The page.</returns>
         </member>
         <member name="M:MuPDF.Document.LookupPageNumber(MuPDF.PdfObject)">
-            <summary>
-Gets page number from corresponding indirect reference.
-</summary>
+            <summary>Gets page number from corresponding indirect reference.</summary>
             <param name="pageObj">The indirect reference.</param>
             <returns>The corresponding page number (-1 if not found).</returns>
         </member>
         <member name="M:MuPDF.Document.LoadPage(System.Int32)">
-            <summary>
-Loads specific page from document.
-</summary>
+            <summary>Loads specific page from document.</summary>
             <param name="pageNumber">The page number (starts from 0).</param>
             <returns>The loaded page.</returns>
         </member>
@@ -416,10 +369,73 @@ Find the glyph id for a given unicode character within a font.
 Defines scale ratio for text rendition. Base resolution is 96 DPI.
 </summary>
         </member>
+        <member name="M:MuPDF.Pixmap.ConvertColorspace(MuPDF.ColorspaceKind,MuPDF.ColorParams)">
+            <summary>
+Gets a new Pixmap with converted colorspace.
+</summary>
+            <param name="colorspace">Target colorspace.</param>
+            <param name="params">Color params, typically used by CMYK rendition.</param>
+        </member>
         <member name="P:MuPDF.Pixmap.Alpha">
             <summary>
 Return the number of alpha planes in a Pixmap. Does not throw exceptions.
 </summary>
+        </member>
+        <member name="M:MuPDF.Colorspace.#ctor(MuPDF.ColorspaceKind)">
+            <summary>Gets a reference to predefined device colorspace</summary>
+        </member>
+        <member name="M:MuPDF.Colorspace.#ctor(MuPDF.ColorspaceKind,MuPDF.ColorspaceFlags,System.String,MuPDF.Buffer)">
+            <summary>Creates an ICC colorspace</summary>
+        </member>
+        <member name="M:MuPDF.Colorspace.#ctor(MuPDF.ColorspaceKind,MuPDF.ColorspaceFlags,System.Int32,System.String)">
+            <summary>Creates a component-N colorspace</summary>
+        </member>
+        <member name="M:MuPDF.CompressedBuffer.Open">
+            <summary>Open a stream to read decompressed data from this compressed buffer.</summary>
+        </member>
+        <member name="P:MuPDF.CompressedBuffer.Size">
+            <summary>
+Returns storage size used for this compressed buffer (in bytes).
+</summary>
+        </member>
+        <member name="M:MuPDF.Buffer.FromArray(System.Byte[])">
+            <summary>
+Create a Buffer from managed bytes (copies data).
+</summary>
+        </member>
+        <member name="M:MuPDF.Buffer.Extract">
+            <summary>
+Extracts buffer contents: makes a managed copy and leaves native buffer empty.
+</summary>
+        </member>
+        <member name="M:MuPDF.Buffer.GetString">
+            <summary>
+Return buffer contents as a UTF8 string (uses zero-terminated data).
+May return empty string for binary data.
+</summary>
+        </member>
+        <member name="M:MuPDF.Buffer.Terminate">
+            <summary>
+Ensure buffer is zero-terminated (useful if treated as C string).
+</summary>
+        </member>
+        <member name="M:MuPDF.Buffer.Clear">
+            <summary>
+Clear buffer contents (keeps capacity).
+</summary>
+        </member>
+        <member name="M:MuPDF.Buffer.Append(System.Byte[])">
+            <summary>
+Append bytes to buffer.
+</summary>
+        </member>
+        <member name="M:MuPDF.Buffer.ToArray">
+            <summary>
+Returns a managed copy of buffer contents.
+</summary>
+        </member>
+        <member name="P:MuPDF.Buffer.Length">
+            <summary>Gets current size of buffer in bytes.</summary>
         </member>
         <member name="P:MuPDF.Context.TextAntiAlias">
             <summary>
@@ -477,7 +493,7 @@ A rectangle with integer coordinates.
         </member>
         <member name="T:MuPDF.Box">
             <summary>
-A rectangle with float coordinates.
+A rectangle with float coordinates. (fz_rect)
 </summary>
         </member>
         <member name="T:MuPDF.Point">
@@ -603,6 +619,18 @@ Save a bitmap as a PWG.
 </member>
         <member name="M:fz_save_pixmap_as_pwg(fz_context*,fz_pixmap*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte*,System.Int32,fz_pwg_options!System.Runtime.CompilerServices.IsConst*)">
 Save a pixmap as a PWG.
+
+</member>
+        <member name="M:fz_apply_pwg_options(fz_context*,fz_pwg_options*,fz_options*)">
+Apply the given options to an initialised pwg options struct.
+
+</member>
+        <member name="M:fz_parse_pwg_options(fz_context*,fz_pwg_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)">
+Initialise a pwg options struct, and parse the given options string.
+
+</member>
+        <member name="M:fz_init_pwg_options(fz_context*,fz_pwg_options*)">
+Init pwg options to a sensible default.
 
 </member>
         <member name="M:fz_new_psd_band_writer(fz_context*,fz_output*)">
@@ -778,7 +806,7 @@ Write a (Greyscale or RGB) pixmap as pclm.
 Create a new band writer, outputting pclm
 
 </member>
-        <member name="M:fz_parse_pclm_options(fz_context*,fz_pclm_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)">
+        <member name="M:fz_init_pclm_options(fz_context*,fz_pclm_options*)">
 	Parse PCLm options.
 
 	Currently defined options and values are as follows:
@@ -969,28 +997,6 @@ the result. Only works for multi-page formats.
 	file generation.
 
 </member>
-        <member name="M:fz_copy_option(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte*,System.UInt32)">
-	Copy an option (val) into a destination buffer (dest), of maxlen
-	bytes.
-
-	Returns the number of bytes (including terminator) that did not
-	fit. If val is maxlen or greater bytes in size, it will be left
-	unterminated.
-
-</member>
-        <member name="M:fz_option_eq(System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)">
-	Check to see if an option, a, from a string matches a reference
-	option, b.
-
-	(i.e. a could be 'foo' or 'foo,bar...' etc, but b can only be
-	'foo'.)
-
-</member>
-        <member name="M:fz_has_option(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst**)">
-Look for a given option (key) in the opts string. Return 1 if
-it has it, and update *val to point to the value within opts.
-
-</member>
         <member name="D:fz_document_writer_drop_writer_fn">
 	Function type to discard
 	an fz_document_writer. This may be called at any time during
@@ -1023,6 +1029,10 @@ it has it, and update *val to point to the value within opts.
 	mediabox: page size rectangle in points.
 
 	Returns a fz_device to write page contents to.
+
+</member>
+        <member name="M:fz_new_pixmap_from_page_number_culling_text(fz_context*,fz_document*,System.Int32,fz_matrix,fz_colorspace*,System.Int32,System.Int32,fz_rect!System.Runtime.CompilerServices.IsConst*)">
+Returns a page rendered with text from the given rectangles culled.
 
 </member>
         <member name="M:fz_new_buffer_from_page_with_format(fz_context*,fz_page*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,fz_matrix,fz_cookie*)">
@@ -1138,7 +1148,7 @@ derive from it. Do not access the members directly.
 	Iterates over all opened pages of the document, calling the
 	provided callback for each page for processing. If the callback
 	returns non-NULL then the iteration stops and that value is returned
-	to the called of fz_process_opened_pages().
+	to the caller of fz_process_opened_pages().
 
 	The state pointer provided to fz_process_opened_pages() is
 	passed on to the callback but is owned by the caller.
@@ -1432,6 +1442,13 @@ different parameters.
 
 	w, h: Page size in points.
 	em: Default font size in points.
+
+</member>
+        <member name="M:fz_style_document(fz_context*,fz_document*,System.Int32,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)">
+	Style reflowable document types.
+
+	publisher_css: Whether to respect the publisher's styles or not.
+	user_css: Custom stylesheet to apply.
 
 </member>
         <member name="M:fz_is_document_reflowable(fz_context*,fz_document*)">
@@ -1862,8 +1879,13 @@ tuple). See fz_resolve_link_dest for more information.
 
 </member>
         <member name="D:fz_document_layout_fn">
-Type for a function to be called to lay
-out a document. See fz_layout_document for more information.
+Type for a function to be called to lay out a document.
+See fz_layout_document for more information.
+
+</member>
+        <member name="D:fz_document_style_fn">
+Type for a function to be called to to apply stylesheets to a document.
+See fz_style_document for more information.
 
 </member>
         <member name="D:fz_document_outline_iterator_fn">
@@ -2249,21 +2271,10 @@ Free the search structures.
 	Several pages may be requested before searching begins.
 
 </member>
-        <member name="M:fz_search_set_options(fz_context*,fz_search*,fz_search_options,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)">
-	Change the options/needle to be used for a search.
+        <member name="M:fz_new_search(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,fz_search_options)">
+	Create a new search.
 
-	If the needle is invalid (in the case of regexps, it fails to compile)
-	it will throw an error.
-
-	If the needle changes, the current position of the search within the
-	text is kept.
-
-	If the options change, the search position may revert to the beginning
-	of the current page.
-
-</member>
-        <member name="M:fz_new_search(fz_context*)">
-Create a new search.
+	If the needle is invalid (in the case of regexps, it fails to compile) it will throw an error.
 
 </member>
         <member name="M:fz_is_unicode_hyphen(System.Int32)">
@@ -2370,6 +2381,38 @@ Simple function to return if a given unicode char is equivalent to a space.
 	options: Options to configure the stext device.
 
 </member>
+        <member name="M:fz_propose_table_within_bounds(fz_context*,fz_stext_page*,fz_rect,fz_stext_grid_positions**,fz_stext_grid_positions**)">
+	Try to guess at the table structure within given bounds.
+
+	If no table can be found, we return 0. If we find one we
+	return non-zero. (Currently, 1, other values reserved
+	for the future.)
+
+	In the case of a non-zero return. xposp and ypos are returned
+	as pointers to fz_stext_grid_positions records that must be
+	freed.
+
+</member>
+        <member name="M:fz_find_table_within_grid(fz_context*,fz_stext_page*,fz_stext_grid_positions*,fz_stext_grid_positions*,System.Single)">
+	Interpret the contents of a given stext page that fall within
+	a given grid as a table.
+
+	The page contents will be rewritten to contain a Table
+	structure with the identified content in it.
+
+	This uses the same logic as for fz_table_hunt, without the
+	actual hunting, and the grid detection phase. fz_table_hunt
+	hunts to find possible bounds for multiple tables on the
+	page; this routine just finds a single table contained within
+	the given rectangle. The grid detection phase is skipped, and
+	we just use the grid as given to us. We still perform the
+	cell analysis stage though, so the grid can be refined.
+
+	Returns the stext_block list that contains the content of
+	the table, or NULL if no table is found that scores below
+	limit.
+
+</member>
         <member name="M:fz_find_table_within_bounds(fz_context*,fz_stext_page*,fz_rect)">
 	Interpret the bounded contents of a given stext page as
 	a table.
@@ -2441,9 +2484,16 @@ Attempt to break paragraphs at plausible places.
 	versions!
 
 </member>
+        <member name="M:fz_apply_stext_options(fz_context*,fz_stext_options*,fz_options*)">
+Parse stext device options from an fz_options struct
+into an already initialised opts structure.
+
+</member>
         <member name="M:fz_parse_stext_options(fz_context*,fz_stext_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)">
-Parse stext device options from a comma separated key-value
-string.
+	Parse stext device options from a comma separated key-value
+	string.
+
+	This initialises the opts structure.
 
 </member>
         <member name="M:fz_copy_rectangle(fz_context*,fz_stext_page*,fz_rect,System.Int32)">
@@ -2516,6 +2566,10 @@ Output structured text to a file in plain-text UTF-8 format.
 </member>
         <member name="M:fz_print_stext_page_as_json(fz_context*,fz_output*,fz_stext_page*,System.Single)">
 Output structured text to a file in JSON format.
+
+</member>
+        <member name="M:fz_debug_stext_page(fz_context*,fz_stext_page*,System.Int32)">
+Convenience function to call the above.
 
 </member>
         <member name="M:fz_print_stext_page_as_xml(fz_context*,fz_output*,fz_stext_page*,System.Int32)">
@@ -2711,8 +2765,20 @@ Display list device -- record and play back device commands.
 	pixmap: An out parameter containing the newly created pixmap.
 
 </member>
+        <member name="M:fz_apply_draw_options(fz_context*,fz_draw_options*,fz_options*)">
+	Parse draw device options from an fz_options structure.
+
+	This assumes that the draw_options struct has been initialised already.
+
+</member>
         <member name="M:fz_parse_draw_options(fz_context*,fz_draw_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)">
-Parse draw device options from a comma separated key-value string.
+	Parse draw device options from a comma separated key-value string.
+
+	This initialises the draw_options struct first.
+
+</member>
+        <member name="M:fz_init_draw_options(fz_context*,fz_draw_options*)">
+Initialise a draw_options struct to sensible values.
 
 </member>
         <member name="M:fz_new_draw_device_with_bbox_proof(fz_context*,fz_matrix,fz_pixmap*,fz_irect!System.Runtime.CompilerServices.IsConst*,fz_colorspace*)">
@@ -2777,6 +2843,26 @@ Parse draw device options from a comma separated key-value string.
 
 	transform: Transform from user space in points to device space
 	in pixels.
+
+</member>
+        <member name="M:fz_new_culling_device_with_rects(fz_context*,fz_device*,System.Int32,fz_rect!System.Runtime.CompilerServices.IsConst*)">
+	Create an culling device that will drop any glyphs that significantly
+	overlap any of the given list of rects.
+
+	The rect list is copied into the device, so does not need to exist
+	beyond this call.
+
+</member>
+        <member name="M:fz_new_culling_device(fz_context*,fz_device*,fz_culling_options!System.Runtime.CompilerServices.IsConst*)">
+	Create an 'cull' device.
+
+	This device passes through all calls to the 'passthrough' device, except
+	for text operations that may be culled.
+
+	The decision as to whether to cull a glyph or not is made by calling the
+	'cull_glyph' function in the options structure with the rectangle that
+	would be affected. If the function returns 0, the glyph is passed through.
+	if the function returns 1, the glyph is dropped. All other values reserved.
 
 </member>
         <member name="M:fz_new_test_device(fz_context*,System.Int32*,System.Single,System.Int32,fz_device*)">
@@ -2854,6 +2940,17 @@ Enable (set) hint bits within the hint bitfield for a device.
 Signal the end of input, and flush any buffered output.
 This is NOT called implicitly on fz_drop_device. This
 may throw exceptions.
+
+</member>
+        <member name="M:fz_new_passthrough_device_of_size(fz_context*,fz_device*,System.Int32)">
+	Create a passthrough device.
+
+	The device is created with stub functions that do nothing except
+	pass calls through to the given sub device. This includes
+	close and drop!
+
+	The caller of this function can then override any functions it
+	wants to handle itself.
 
 </member>
         <member name="M:fz_new_device_of_size(fz_context*,System.Int32)">
@@ -3314,7 +3411,7 @@ of the data.
 	image as a mask to another image is illegal!
 
 </member>
-        <member name="M:fz_new_image_of_size(fz_context*,System.Int32,System.Int32,System.Int32,fz_colorspace*,System.Int32,System.Int32,System.Int32,System.Int32,System.Single!System.Runtime.CompilerServices.IsConst*,System.Int32!System.Runtime.CompilerServices.IsConst*,fz_image*,System.UInt32,=FUNC:fz_pixmap*(fz_context*,fz_image*,fz_irect*,System.Int32,System.Int32,System.Int32*),=FUNC:System.UInt32(fz_context*,fz_image*),=FUNC:System.Void(fz_context*,fz_image*))">
+        <member name="M:fz_new_image_of_size(fz_context*,System.Int32,System.Int32,System.Int32,fz_colorspace*,System.Int32,System.Int32,System.Int32,System.Int32,System.Single!System.Runtime.CompilerServices.IsConst*,System.Int32!System.Runtime.CompilerServices.IsConst*,fz_image*,System.UInt32,=FUNC:fz_pixmap*(fz_context*,fz_image*,fz_irect*,System.Int32,System.Int32,System.Int32*),=FUNC:System.UInt32(fz_context*,fz_image*),=FUNC:System.Void(fz_context*,fz_image*,System.Byte*),=FUNC:System.Void(fz_context*,fz_image*))">
 	Internal function to make a new fz_image structure
 	for a derived class.
 
@@ -3347,10 +3444,12 @@ of the data.
 	size: The size of the required allocated structure (the size of
 	the derived structure).
 
-	get: The function to be called to obtain a decoded pixmap.
+	get_pixmap: The function to be called to obtain a decoded pixmap.
 
 	get_size: The function to be called to return the storage size
 	used by this image.
+
+	get_digest: The function to be called to compute a checksum from this image.
 
 	drop: The function to be called to dispose of this image once
 	the last reference is dropped.
@@ -3365,6 +3464,14 @@ of the data.
 	size for an image.
 
 	Returns the size in bytes used for a given image.
+
+</member>
+        <member name="M:fz_image_digest(fz_context*,fz_image*,System.Byte*)">
+Compute a checksum for the image.
+
+</member>
+        <member name="D:fz_image_get_digest_fn">
+Function type to get a checksum for an image.
 
 </member>
         <member name="D:fz_image_get_pixmap_fn">
@@ -6464,65 +6571,6 @@ Implementation details: Subject to change.
 AA-tree to look up things by strings.
 
 </member>
-        <member name="M:fz_pool_array_len(fz_context*,fz_pool_array*)">
-Get the length of the array.
-
-</member>
-        <member name="M:fz_pool_array_lookup(fz_context*,fz_pool_array*,System.UInt32)">
-Lookup an element in the array.
-
-</member>
-        <member name="M:fz_pool_array_append(fz_context*,fz_pool_array*,System.UInt32*)">
-	Append an element to the end of the array.
-
-	Returns a pointer to the new element (initially all 0's), and
-	(optionally) the index of that element.
-
-</member>
-        <member name="M:fz_new_pool_array_imp(fz_context*,fz_pool*,System.UInt32,System.UInt32)">
-Create a new pool array for a given type, with a given initial size.
-
-</member>
-        <member name="T:fz_pool_array">
-	Routines to handle a 'variable length array' within the pool.
-
-	Appending to the array, and looking up items within the array
-	are O(log n) operations.
-
-</member>
-        <member name="M:fz_drop_pool(fz_context*,fz_pool*)">
-Drop a pool, freeing and invalidating all storage returned from
-the pool.
-
-</member>
-        <member name="M:fz_pool_size(fz_context*,fz_pool*)">
-	The current size of the pool.
-
-	The number of bytes of storage currently allocated to the pool.
-	This is the total of the storage used for the blocks making
-	up the pool, rather then total of the allocated blocks so far,
-	so it will increase in 'lumps'.
-	from the pool, then the pool size may still be X
-
-</member>
-        <member name="M:fz_pool_strdup(fz_context*,fz_pool*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)">
-strdup equivalent allocating from the pool.
-
-</member>
-        <member name="M:fz_pool_alloc(fz_context*,fz_pool*,System.UInt32)">
-Allocate a block of size bytes from the pool.
-
-</member>
-        <member name="M:fz_new_pool(fz_context*)">
-Create a new pool to allocate from.
-
-</member>
-        <member name="T:fz_pool">
-	Simple pool allocators.
-
-	Allocate from the pool, which can then be freed at once.
-
-</member>
         <member name="M:fz_hash_filter(fz_context*,fz_hash_table*,System.Void*,=FUNC:System.Int32(fz_context*,System.Void*,System.Void*,System.Int32,System.Void*))">
 Iterate over the entries in a hash table, removing all the ones where callback returns true.
 Does NOT free the value of the entry, so the caller is expected to take care of this.
@@ -6836,6 +6884,184 @@ options.
 	context.
 
 	Never throws an exception.
+
+</member>
+        <member name="T:fz_option">
+Implementation details: subject to change. Only public for
+SWIG built wrappers.
+
+</member>
+        <member name="M:fz_access_option_by_index(fz_context*,fz_options*,System.Int32)">
+Mark a given option index as being accessed.
+
+</member>
+        <member name="M:fz_get_option_by_index(fz_context*,fz_options*,System.Int32,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst**)">
+Get an option by index.
+
+</member>
+        <member name="M:fz_count_options(fz_context*,fz_options*)">
+Count the number of options in an options structure.
+
+</member>
+        <member name="M:fz_throw_on_unused_options(fz_context*,fz_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)">
+	Throw for any options being unused or invalid.
+
+	Either this, or fz_warn_on_unused_options should always be called
+	(in non-error cases at least) before dropping options.
+
+	Returns 0 if OK, non-zero otherwise.
+
+</member>
+        <member name="M:fz_warn_on_unused_options(fz_context*,fz_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)">
+	Warn for any options being unused. Throw if any options are invalid.
+
+	Either this, or fz_throw_on_unused_options should always be called
+	(in non-error cases at least) before dropping options.
+
+	Returns 0 if OK, non-zero otherwise.
+
+</member>
+        <member name="M:fz_validate_options(fz_context*,fz_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)">
+This should be called by any consumer of options after it has looked up
+the options it understands. This will throw if any options were found to
+be flagged as being invalid.
+
+</member>
+        <member name="M:fz_lookup_option_float(fz_context*,fz_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.Single*)">
+	Check to see if an option is present and is of the given type.
+
+	If an option is absent, this returns 0.
+
+	If an option is present, but not of the required type, it will be
+	flagged internally as being invalid, and we will return -1.
+
+	If an option is present, and of the required type, any previously
+	set invalid flag will be cleared.
+
+	This means we can (for example) lookup an option as an enum, and then
+	safely look for it being an integer if that fails.
+
+</member>
+        <member name="M:fz_lookup_option_boolean(fz_context*,fz_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.Int32*)">
+	Check to see if a key is present, and is true or false.
+
+	If it is absent, return 0.
+
+	If it is true (empty, 1, yes, true, or enabled), *x is assigned 1,
+	the invalid flag is cleared, marked as accessed, returns 1.
+
+	If it is false (0, no, false, or disabled), *x is assigned 0,
+	the invalid flag is clear, marked as accessed, returns 0.
+
+	If it is any other value, it is marked as invalid, returns -1.
+
+</member>
+        <member name="M:fz_lookup_option_yes(fz_context*,fz_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)">
+	Check to see if a key is a boolean.
+
+	If it is absent, return 0.
+
+	If it is true (empty, 1, yes, true, or enabled), returns 1,
+	clears any invalid flag, and counts as accessed.
+
+	If it is false (0, no, false, or disabled), returns 0,
+	clears any invalid flag, and counts as accessed.
+
+	If it is absent, or any other value, it is marked as invalid, returns 0.
+
+</member>
+        <member name="M:fz_lookup_option(fz_context*,fz_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst**)">
+	Check to see if a key is present in the options object.
+
+	If it is not, then return 0.
+
+	If val is non-NULL, *val will be updated to point to the value.
+
+	The option will be recorded as having been accessed.
+
+</member>
+        <member name="M:fz_drop_options(fz_context*,fz_options*)">
+Drop an fz_options object.
+
+</member>
+        <member name="M:fz_keep_options(fz_context*,fz_options*)">
+Take a new reference to the options struct.
+
+</member>
+        <member name="M:fz_new_options(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)">
+Create an options object, with the initial contents parsed from the string.
+See fz_parse_options for details on the string parsing.
+If the string is NULL, the options object will be initialized but empty.
+
+</member>
+        <member name="T:fz_options">
+An fz_options structure encapsulates a list of key, or
+key=value options, together with details such as whether
+they have been used or not.
+
+</member>
+        <member name="M:fz_pool_array_len(fz_context*,fz_pool_array*)">
+Get the length of the array.
+
+</member>
+        <member name="M:fz_pool_array_lookup(fz_context*,fz_pool_array*,System.UInt32)">
+Lookup an element in the array.
+
+</member>
+        <member name="M:fz_pool_array_append(fz_context*,fz_pool_array*,System.UInt32*)">
+	Append an element to the end of the array.
+
+	Returns a pointer to the new element (initially all 0's), and
+	(optionally) the index of that element.
+
+</member>
+        <member name="M:fz_new_pool_array_imp(fz_context*,fz_pool*,System.UInt32,System.UInt32)">
+Create a new pool array for a given type, with a given initial size.
+
+</member>
+        <member name="T:fz_pool_array">
+	Routines to handle a 'variable length array' within the pool.
+
+	Appending to the array, and looking up items within the array
+	are O(log n) operations.
+
+</member>
+        <member name="M:fz_drop_pool(fz_context*,fz_pool*)">
+Drop a pool, freeing and invalidating all storage returned from
+the pool.
+
+</member>
+        <member name="M:fz_pool_size(fz_context*,fz_pool*)">
+	The current size of the pool.
+
+	The number of bytes of storage currently allocated to the pool.
+	This is the total of the storage used for the blocks making
+	up the pool, rather then total of the allocated blocks so far,
+	so it will increase in 'lumps'.
+	from the pool, then the pool size may still be X
+
+</member>
+        <member name="M:fz_pool_strndup(fz_context*,fz_pool*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.UInt32)">
+strndup equivalent allocating from the pool.
+
+</member>
+        <member name="M:fz_pool_strdup(fz_context*,fz_pool*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)">
+strdup equivalent allocating from the pool.
+
+</member>
+        <member name="M:fz_pool_alloc(fz_context*,fz_pool*,System.UInt32)">
+Allocate a block of size bytes from the pool.
+Block will be inited to 0's.
+
+</member>
+        <member name="M:fz_new_pool(fz_context*)">
+Create a new pool to allocate from.
+
+</member>
+        <member name="T:fz_pool">
+	Simple pool allocators.
+
+	Allocate from the pool, which can then be freed at once.
 
 </member>
         <member name="M:fz_new_log_for_module(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)">
@@ -7335,6 +7561,11 @@ string including the terminator into the buffer).
 	Throws an exception if EOF is encountered.
 
 </member>
+        <member name="M:fz_read_text_file(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)">
+Read all the contents of a file into a string.
+File should be UTF-8 encoded plain text.
+
+</member>
         <member name="M:fz_try_read_file(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)">
 	Read all the contents of a file into a buffer.
 
@@ -7499,6 +7730,10 @@ Do the same as fz_open_file, but delete the file upon close.
 </member>
         <member name="M:fz_file_exists(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)">
 Return true if the named file exists and is readable.
+
+</member>
+        <member name="M:fz_unpack_uint16(System.Byte!System.Runtime.CompilerServices.IsConst*)">
+Bit unpacking.
 
 </member>
         <member name="M:fz_tolower(System.Int32)">
@@ -7968,6 +8203,15 @@ exceptions.
 
 </member>
         <member name="M:fz_malloc(fz_context*,System.UInt32)">
+	Allocate uninitialized memory of a given size.
+	Does NOT clear the memory!
+
+	May return NULL for size = 0.
+
+	Throws exception in the event of failure to allocate.
+
+</member>
+        <member name="M:fz_malloc_array_imp(fz_context*,System.UInt32,System.UInt32)">
 	Memory Allocation and Scavenging:
 
 	All calls to MuPDF's allocator functions pass through to the
@@ -7996,13 +8240,6 @@ exceptions.
 
 	Allocate uninitialized memory for an array of structures, and
 	tag the pointer for Memento. Does NOT clear the memory!
-
-	Throws exception in the event of failure to allocate.
-
-	Allocate uninitialized memory of a given size.
-	Does NOT clear the memory!
-
-	May return NULL for size = 0.
 
 	Throws exception in the event of failure to allocate.
 
@@ -8531,6 +8768,12 @@ rectangle must first be set to be the empty rectangle at one of
 the points before including the others.
 
 </member>
+        <member name="M:fz_rect_area(fz_rect)">
+	Calculate the area of a rectangle.
+
+	Always non-negative. All invalid or empty rects return 0.
+
+</member>
         <member name="M:fz_expand_rect(fz_rect,System.Single)">
 Expand a bbox by a given amount in all directions.
 
@@ -8890,10 +9133,11 @@ probably other platforms too.
         <!-- Discarding badly formed XML document comment for member 'M:fz_skip_space(fz_context*,fz_stream*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_format_string(fz_context*,System.Void*,=FUNC:System.Void(fz_context*,System.Void*,System.Int32),System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_log(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,BTEllipsis)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_options(fz_context*,fz_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_bidi_fragment_text(fz_context*,System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,fz_bidi_direction*,=FUNC:System.Void(System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,System.Int32,System.Int32,System.Void*),System.Void*,System.Int32)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_list_archive_entry(fz_context*,fz_archive*,System.Int32)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pcl_options(fz_context*,fz_pcl_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pdfocr_options(fz_context*,fz_pdfocr_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pcl_options(fz_context*,fz_pcl_options*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pdfocr_options(fz_context*,fz_pdfocr_options*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_new_svg_device_with_id(fz_context*,fz_output*,System.Single,System.Single,System.Int32,System.Int32,System.Int32*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_slice_buffer(fz_context*,fz_buffer*,System.Int64,System.Int64)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_decode_uri(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
@@ -8901,10 +9145,11 @@ probably other platforms too.
         <!-- Discarding badly formed XML document comment for member 'M:fz_skip_space(fz_context*,fz_stream*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_format_string(fz_context*,System.Void*,=FUNC:System.Void(fz_context*,System.Void*,System.Int32),System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_log(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,BTEllipsis)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_options(fz_context*,fz_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_bidi_fragment_text(fz_context*,System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,fz_bidi_direction*,=FUNC:System.Void(System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,System.Int32,System.Int32,System.Void*),System.Void*,System.Int32)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_list_archive_entry(fz_context*,fz_archive*,System.Int32)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pcl_options(fz_context*,fz_pcl_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pdfocr_options(fz_context*,fz_pdfocr_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pcl_options(fz_context*,fz_pcl_options*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pdfocr_options(fz_context*,fz_pdfocr_options*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_new_svg_device_with_id(fz_context*,fz_output*,System.Single,System.Single,System.Int32,System.Int32,System.Int32*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_slice_buffer(fz_context*,fz_buffer*,System.Int64,System.Int64)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_decode_uri(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
@@ -8912,10 +9157,11 @@ probably other platforms too.
         <!-- Discarding badly formed XML document comment for member 'M:fz_skip_space(fz_context*,fz_stream*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_format_string(fz_context*,System.Void*,=FUNC:System.Void(fz_context*,System.Void*,System.Int32),System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_log(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,BTEllipsis)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_options(fz_context*,fz_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_bidi_fragment_text(fz_context*,System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,fz_bidi_direction*,=FUNC:System.Void(System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,System.Int32,System.Int32,System.Void*),System.Void*,System.Int32)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_list_archive_entry(fz_context*,fz_archive*,System.Int32)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pcl_options(fz_context*,fz_pcl_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pdfocr_options(fz_context*,fz_pdfocr_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pcl_options(fz_context*,fz_pcl_options*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pdfocr_options(fz_context*,fz_pdfocr_options*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_new_svg_device_with_id(fz_context*,fz_output*,System.Single,System.Single,System.Int32,System.Int32,System.Int32*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_slice_buffer(fz_context*,fz_buffer*,System.Int64,System.Int64)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_decode_uri(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
@@ -8923,10 +9169,11 @@ probably other platforms too.
         <!-- Discarding badly formed XML document comment for member 'M:fz_skip_space(fz_context*,fz_stream*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_format_string(fz_context*,System.Void*,=FUNC:System.Void(fz_context*,System.Void*,System.Int32),System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_log(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,BTEllipsis)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_options(fz_context*,fz_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_bidi_fragment_text(fz_context*,System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,fz_bidi_direction*,=FUNC:System.Void(System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,System.Int32,System.Int32,System.Void*),System.Void*,System.Int32)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_list_archive_entry(fz_context*,fz_archive*,System.Int32)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pcl_options(fz_context*,fz_pcl_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pdfocr_options(fz_context*,fz_pdfocr_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pcl_options(fz_context*,fz_pcl_options*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pdfocr_options(fz_context*,fz_pdfocr_options*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_new_svg_device_with_id(fz_context*,fz_output*,System.Single,System.Single,System.Int32,System.Int32,System.Int32*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_slice_buffer(fz_context*,fz_buffer*,System.Int64,System.Int64)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_decode_uri(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
@@ -8934,10 +9181,11 @@ probably other platforms too.
         <!-- Discarding badly formed XML document comment for member 'M:fz_skip_space(fz_context*,fz_stream*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_format_string(fz_context*,System.Void*,=FUNC:System.Void(fz_context*,System.Void*,System.Int32),System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_log(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,BTEllipsis)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_options(fz_context*,fz_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_bidi_fragment_text(fz_context*,System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,fz_bidi_direction*,=FUNC:System.Void(System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,System.Int32,System.Int32,System.Void*),System.Void*,System.Int32)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_list_archive_entry(fz_context*,fz_archive*,System.Int32)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pcl_options(fz_context*,fz_pcl_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pdfocr_options(fz_context*,fz_pdfocr_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pcl_options(fz_context*,fz_pcl_options*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pdfocr_options(fz_context*,fz_pdfocr_options*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_new_svg_device_with_id(fz_context*,fz_output*,System.Single,System.Single,System.Int32,System.Int32,System.Int32*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_slice_buffer(fz_context*,fz_buffer*,System.Int64,System.Int64)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_decode_uri(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
@@ -8945,10 +9193,11 @@ probably other platforms too.
         <!-- Discarding badly formed XML document comment for member 'M:fz_skip_space(fz_context*,fz_stream*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_format_string(fz_context*,System.Void*,=FUNC:System.Void(fz_context*,System.Void*,System.Int32),System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_log(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,BTEllipsis)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_options(fz_context*,fz_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_bidi_fragment_text(fz_context*,System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,fz_bidi_direction*,=FUNC:System.Void(System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,System.Int32,System.Int32,System.Void*),System.Void*,System.Int32)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_list_archive_entry(fz_context*,fz_archive*,System.Int32)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pcl_options(fz_context*,fz_pcl_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pdfocr_options(fz_context*,fz_pdfocr_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pcl_options(fz_context*,fz_pcl_options*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pdfocr_options(fz_context*,fz_pdfocr_options*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_new_svg_device_with_id(fz_context*,fz_output*,System.Single,System.Single,System.Int32,System.Int32,System.Int32*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_slice_buffer(fz_context*,fz_buffer*,System.Int64,System.Int64)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_decode_uri(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
@@ -8956,10 +9205,11 @@ probably other platforms too.
         <!-- Discarding badly formed XML document comment for member 'M:fz_skip_space(fz_context*,fz_stream*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_format_string(fz_context*,System.Void*,=FUNC:System.Void(fz_context*,System.Void*,System.Int32),System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_log(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,BTEllipsis)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_options(fz_context*,fz_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_bidi_fragment_text(fz_context*,System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,fz_bidi_direction*,=FUNC:System.Void(System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,System.Int32,System.Int32,System.Void*),System.Void*,System.Int32)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_list_archive_entry(fz_context*,fz_archive*,System.Int32)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pcl_options(fz_context*,fz_pcl_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pdfocr_options(fz_context*,fz_pdfocr_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pcl_options(fz_context*,fz_pcl_options*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pdfocr_options(fz_context*,fz_pdfocr_options*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_new_svg_device_with_id(fz_context*,fz_output*,System.Single,System.Single,System.Int32,System.Int32,System.Int32*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_slice_buffer(fz_context*,fz_buffer*,System.Int64,System.Int64)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_decode_uri(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
@@ -8967,66 +9217,11 @@ probably other platforms too.
         <!-- Discarding badly formed XML document comment for member 'M:fz_skip_space(fz_context*,fz_stream*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_format_string(fz_context*,System.Void*,=FUNC:System.Void(fz_context*,System.Void*,System.Int32),System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_log(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,BTEllipsis)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_options(fz_context*,fz_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_bidi_fragment_text(fz_context*,System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,fz_bidi_direction*,=FUNC:System.Void(System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,System.Int32,System.Int32,System.Void*),System.Void*,System.Int32)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_list_archive_entry(fz_context*,fz_archive*,System.Int32)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pcl_options(fz_context*,fz_pcl_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pdfocr_options(fz_context*,fz_pdfocr_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_new_svg_device_with_id(fz_context*,fz_output*,System.Single,System.Single,System.Int32,System.Int32,System.Int32*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'T:MuPDF.JBig2Codec'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_slice_buffer(fz_context*,fz_buffer*,System.Int64,System.Int64)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_decode_uri(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_encode_uri_component(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_skip_space(fz_context*,fz_stream*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_format_string(fz_context*,System.Void*,=FUNC:System.Void(fz_context*,System.Void*,System.Int32),System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_log(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,BTEllipsis)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_bidi_fragment_text(fz_context*,System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,fz_bidi_direction*,=FUNC:System.Void(System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,System.Int32,System.Int32,System.Void*),System.Void*,System.Int32)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_list_archive_entry(fz_context*,fz_archive*,System.Int32)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pcl_options(fz_context*,fz_pcl_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pdfocr_options(fz_context*,fz_pdfocr_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_new_svg_device_with_id(fz_context*,fz_output*,System.Single,System.Single,System.Int32,System.Int32,System.Int32*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_slice_buffer(fz_context*,fz_buffer*,System.Int64,System.Int64)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_decode_uri(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_encode_uri_component(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_skip_space(fz_context*,fz_stream*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_format_string(fz_context*,System.Void*,=FUNC:System.Void(fz_context*,System.Void*,System.Int32),System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_log(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,BTEllipsis)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_bidi_fragment_text(fz_context*,System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,fz_bidi_direction*,=FUNC:System.Void(System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,System.Int32,System.Int32,System.Void*),System.Void*,System.Int32)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_list_archive_entry(fz_context*,fz_archive*,System.Int32)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pcl_options(fz_context*,fz_pcl_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pdfocr_options(fz_context*,fz_pdfocr_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_new_svg_device_with_id(fz_context*,fz_output*,System.Single,System.Single,System.Int32,System.Int32,System.Int32*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_slice_buffer(fz_context*,fz_buffer*,System.Int64,System.Int64)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_decode_uri(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_encode_uri_component(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_skip_space(fz_context*,fz_stream*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_format_string(fz_context*,System.Void*,=FUNC:System.Void(fz_context*,System.Void*,System.Int32),System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_log(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,BTEllipsis)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_bidi_fragment_text(fz_context*,System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,fz_bidi_direction*,=FUNC:System.Void(System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,System.Int32,System.Int32,System.Void*),System.Void*,System.Int32)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_list_archive_entry(fz_context*,fz_archive*,System.Int32)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pcl_options(fz_context*,fz_pcl_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pdfocr_options(fz_context*,fz_pdfocr_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_new_svg_device_with_id(fz_context*,fz_output*,System.Single,System.Single,System.Int32,System.Int32,System.Int32*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_slice_buffer(fz_context*,fz_buffer*,System.Int64,System.Int64)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_decode_uri(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_encode_uri_component(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_skip_space(fz_context*,fz_stream*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_format_string(fz_context*,System.Void*,=FUNC:System.Void(fz_context*,System.Void*,System.Int32),System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_log(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,BTEllipsis)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_bidi_fragment_text(fz_context*,System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,fz_bidi_direction*,=FUNC:System.Void(System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,System.Int32,System.Int32,System.Void*),System.Void*,System.Int32)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_list_archive_entry(fz_context*,fz_archive*,System.Int32)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pcl_options(fz_context*,fz_pcl_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pdfocr_options(fz_context*,fz_pdfocr_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_new_svg_device_with_id(fz_context*,fz_output*,System.Single,System.Single,System.Int32,System.Int32,System.Int32*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_slice_buffer(fz_context*,fz_buffer*,System.Int64,System.Int64)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_decode_uri(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_encode_uri_component(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_skip_space(fz_context*,fz_stream*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_format_string(fz_context*,System.Void*,=FUNC:System.Void(fz_context*,System.Void*,System.Int32),System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_log(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,BTEllipsis)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_bidi_fragment_text(fz_context*,System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,fz_bidi_direction*,=FUNC:System.Void(System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,System.Int32,System.Int32,System.Void*),System.Void*,System.Int32)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_list_archive_entry(fz_context*,fz_archive*,System.Int32)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pcl_options(fz_context*,fz_pcl_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pdfocr_options(fz_context*,fz_pdfocr_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pcl_options(fz_context*,fz_pcl_options*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pdfocr_options(fz_context*,fz_pdfocr_options*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_new_svg_device_with_id(fz_context*,fz_output*,System.Single,System.Single,System.Int32,System.Int32,System.Int32*)'. -->
         <!-- Discarding badly formed XML document comment for member 'T:MuPDF.JBig2Codec'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_slice_buffer(fz_context*,fz_buffer*,System.Int64,System.Int64)'. -->
@@ -9035,10 +9230,11 @@ probably other platforms too.
         <!-- Discarding badly formed XML document comment for member 'M:fz_skip_space(fz_context*,fz_stream*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_format_string(fz_context*,System.Void*,=FUNC:System.Void(fz_context*,System.Void*,System.Int32),System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_log(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,BTEllipsis)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_options(fz_context*,fz_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_bidi_fragment_text(fz_context*,System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,fz_bidi_direction*,=FUNC:System.Void(System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,System.Int32,System.Int32,System.Void*),System.Void*,System.Int32)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_list_archive_entry(fz_context*,fz_archive*,System.Int32)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pcl_options(fz_context*,fz_pcl_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pdfocr_options(fz_context*,fz_pdfocr_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pcl_options(fz_context*,fz_pcl_options*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pdfocr_options(fz_context*,fz_pdfocr_options*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_new_svg_device_with_id(fz_context*,fz_output*,System.Single,System.Single,System.Int32,System.Int32,System.Int32*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_slice_buffer(fz_context*,fz_buffer*,System.Int64,System.Int64)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_decode_uri(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
@@ -9046,10 +9242,72 @@ probably other platforms too.
         <!-- Discarding badly formed XML document comment for member 'M:fz_skip_space(fz_context*,fz_stream*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_format_string(fz_context*,System.Void*,=FUNC:System.Void(fz_context*,System.Void*,System.Int32),System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_log(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,BTEllipsis)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_options(fz_context*,fz_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_bidi_fragment_text(fz_context*,System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,fz_bidi_direction*,=FUNC:System.Void(System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,System.Int32,System.Int32,System.Void*),System.Void*,System.Int32)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_list_archive_entry(fz_context*,fz_archive*,System.Int32)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pcl_options(fz_context*,fz_pcl_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
-        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_pdfocr_options(fz_context*,fz_pdfocr_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pcl_options(fz_context*,fz_pcl_options*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pdfocr_options(fz_context*,fz_pdfocr_options*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_new_svg_device_with_id(fz_context*,fz_output*,System.Single,System.Single,System.Int32,System.Int32,System.Int32*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_slice_buffer(fz_context*,fz_buffer*,System.Int64,System.Int64)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_decode_uri(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_encode_uri_component(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_skip_space(fz_context*,fz_stream*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_format_string(fz_context*,System.Void*,=FUNC:System.Void(fz_context*,System.Void*,System.Int32),System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_log(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,BTEllipsis)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_options(fz_context*,fz_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_bidi_fragment_text(fz_context*,System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,fz_bidi_direction*,=FUNC:System.Void(System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,System.Int32,System.Int32,System.Void*),System.Void*,System.Int32)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_list_archive_entry(fz_context*,fz_archive*,System.Int32)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pcl_options(fz_context*,fz_pcl_options*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pdfocr_options(fz_context*,fz_pdfocr_options*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_new_svg_device_with_id(fz_context*,fz_output*,System.Single,System.Single,System.Int32,System.Int32,System.Int32*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_slice_buffer(fz_context*,fz_buffer*,System.Int64,System.Int64)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_decode_uri(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_encode_uri_component(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_skip_space(fz_context*,fz_stream*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_format_string(fz_context*,System.Void*,=FUNC:System.Void(fz_context*,System.Void*,System.Int32),System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_log(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,BTEllipsis)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_options(fz_context*,fz_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_bidi_fragment_text(fz_context*,System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,fz_bidi_direction*,=FUNC:System.Void(System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,System.Int32,System.Int32,System.Void*),System.Void*,System.Int32)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_list_archive_entry(fz_context*,fz_archive*,System.Int32)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pcl_options(fz_context*,fz_pcl_options*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pdfocr_options(fz_context*,fz_pdfocr_options*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_new_svg_device_with_id(fz_context*,fz_output*,System.Single,System.Single,System.Int32,System.Int32,System.Int32*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_slice_buffer(fz_context*,fz_buffer*,System.Int64,System.Int64)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_decode_uri(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_encode_uri_component(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_skip_space(fz_context*,fz_stream*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_format_string(fz_context*,System.Void*,=FUNC:System.Void(fz_context*,System.Void*,System.Int32),System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_log(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,BTEllipsis)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_options(fz_context*,fz_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_bidi_fragment_text(fz_context*,System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,fz_bidi_direction*,=FUNC:System.Void(System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,System.Int32,System.Int32,System.Void*),System.Void*,System.Int32)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_list_archive_entry(fz_context*,fz_archive*,System.Int32)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pcl_options(fz_context*,fz_pcl_options*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pdfocr_options(fz_context*,fz_pdfocr_options*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_new_svg_device_with_id(fz_context*,fz_output*,System.Single,System.Single,System.Int32,System.Int32,System.Int32*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'T:MuPDF.JBig2Codec'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_slice_buffer(fz_context*,fz_buffer*,System.Int64,System.Int64)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_decode_uri(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_encode_uri_component(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_skip_space(fz_context*,fz_stream*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_format_string(fz_context*,System.Void*,=FUNC:System.Void(fz_context*,System.Void*,System.Int32),System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_log(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,BTEllipsis)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_options(fz_context*,fz_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_bidi_fragment_text(fz_context*,System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,fz_bidi_direction*,=FUNC:System.Void(System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,System.Int32,System.Int32,System.Void*),System.Void*,System.Int32)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_list_archive_entry(fz_context*,fz_archive*,System.Int32)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pcl_options(fz_context*,fz_pcl_options*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pdfocr_options(fz_context*,fz_pdfocr_options*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_new_svg_device_with_id(fz_context*,fz_output*,System.Single,System.Single,System.Int32,System.Int32,System.Int32*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_slice_buffer(fz_context*,fz_buffer*,System.Int64,System.Int64)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_decode_uri(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_encode_uri_component(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_skip_space(fz_context*,fz_stream*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_format_string(fz_context*,System.Void*,=FUNC:System.Void(fz_context*,System.Void*,System.Int32),System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_log(fz_context*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*,BTEllipsis)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_parse_options(fz_context*,fz_options*,System.SByte!System.Runtime.CompilerServices.IsSignUnspecifiedByte!System.Runtime.CompilerServices.IsConst*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_bidi_fragment_text(fz_context*,System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,fz_bidi_direction*,=FUNC:System.Void(System.UInt32!System.Runtime.CompilerServices.IsConst*,System.UInt32,System.Int32,System.Int32,System.Void*),System.Void*,System.Int32)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_list_archive_entry(fz_context*,fz_archive*,System.Int32)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pcl_options(fz_context*,fz_pcl_options*)'. -->
+        <!-- Discarding badly formed XML document comment for member 'M:fz_init_pdfocr_options(fz_context*,fz_pdfocr_options*)'. -->
         <!-- Discarding badly formed XML document comment for member 'M:fz_new_svg_device_with_id(fz_context*,fz_output*,System.Single,System.Single,System.Int32,System.Int32,System.Int32*)'. -->
     </members>
 </doc>
