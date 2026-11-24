@@ -1,0 +1,18 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="Win32" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitattributes" />
+    <File Path=".gitignore" />
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="App/PDFPatcher.csproj">
+    <Platform Project="x86" />
+    <Build Solution="*|x64" Project="false" />
+    <Build Solution="Release|Any CPU" Project="false" />
+  </Project>
+</Solution>
