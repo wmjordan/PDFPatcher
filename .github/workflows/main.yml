@@ -49,6 +49,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           path: bin/Release/PDFPatcher.exe
+          archive: false
  
       - name: Submit signing request
         uses: signpath/github-action-submit-signing-request@v2
