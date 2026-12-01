@@ -2,6 +2,7 @@
 using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using CLR;
 
 namespace PDFPatcher.Common
 {
@@ -112,6 +113,22 @@ namespace PDFPatcher.Common
 		public static ComboBox AddRange(this ComboBox view, params object[] values) {
 			view.Items.AddRange(values);
 			return view;
+		}
+		public static ComboBox FitDropDownWidth(this ComboBox box) {
+			int maxWidth = 0;
+			var font = box.Font;
+			using (var g = box.CreateGraphics()) {
+				foreach (var item in box.Items) {
+					if (item != null) {
+						TextRenderer.MeasureText(g, item.ToString(), font).Width.SetMax(ref maxWidth);
+					}
+				}
+			}
+			if (box.Items.Count > box.MaxDropDownItems) {
+				maxWidth += SystemInformation.VerticalScrollBarWidth;
+			}
+			box.DropDownWidth = Math.Max(box.Width, maxWidth);
+			return box;
 		}
 		public static TTextBox AppendLine<TTextBox>(this TTextBox box) where TTextBox : TextBoxBase {
 			box.AppendText(Environment.NewLine);

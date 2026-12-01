@@ -22,6 +22,7 @@ public partial class ReaderOptionForm : Form
 		Array.Sort(fonts, StringComparer.OrdinalIgnoreCase);
 		_BookmarkFontBox.Items.AddRange(fonts);
 		_ZoomRateBox.Items.AddRange(ReaderOptions.ZoomModes);
+		_BookmarkFontBox.DropDown += BookmarkFontBox_DropDown;
 
 		Reload();
 	}
@@ -66,5 +67,9 @@ public partial class ReaderOptionForm : Form
 		options.BookmarkFontSize = (f = _BookmarkFontSizeBox.Text.ToSingle()) == 0 ? 0 : f.Clamp(5f, 128f);
 		options.ContinuousBookmarkEdit = _AutoEditNextBookmarkBox.Checked;
 		options.LocateBookmarkOnEdit = _LocateOnBookmarkEditBox.Checked;
+	}
+
+	void BookmarkFontBox_DropDown(object sender, EventArgs e) {
+		_BookmarkFontBox.FitDropDownWidth().DropDown -= BookmarkFontBox_DropDown;
 	}
 }
