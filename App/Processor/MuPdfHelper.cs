@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 using System.Text;
 
 namespace PDFPatcher.Processor;
@@ -6,7 +7,10 @@ namespace PDFPatcher.Processor;
 internal static class MuPdfHelper
 {
 
-	internal static MuPDF.Document OpenMuDocument(string sourceFile) {
+	internal static MuPDF.Document OpenMuDocument(Common.FilePath sourceFile) {
+		if (!sourceFile.ExistsFile) {
+			throw new FileNotFoundException("找不到 " + sourceFile, sourceFile);
+		}
 		var d = MuPDF.Document.Open(sourceFile);
 		if (d.NeedsPassword) {
 			var authenticated = false;
