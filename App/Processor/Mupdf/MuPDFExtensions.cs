@@ -239,11 +239,12 @@ public static class MuPDFExtensions
 		}
 		return ctm;
 	}
+
 	/// <summary>
 	/// 将 MuPDF Pixmap 转换为 .NET Bitmap。
 	/// 假设 pixmap.Samples 返回 IntPtr，像素数据为 BGR 排列。
 	/// </summary>
-	public static unsafe Bitmap ToBitmap(this Pixmap pix) {
+	public static Bitmap ToBitmap(this Pixmap pix) {
 		int w = pix.Width;
 		int h = pix.Height;
 		int n = pix.Components;       // 总分量数 = colorants + spots + alpha
@@ -253,6 +254,27 @@ public static class MuPDFExtensions
 
 		// 存在 spot 通道时，应先通过 MuPDF 的 fz_convert_pixmap
 		// 转为 DeviceRGB/BGR，否则屏幕无法正确显示专色
+
+		// ── 0. 双色图像 → Format1bppIndexed ──
+		// MuPDF 的单色 Pixmap 是 8bpc 的 0/255 字节流，必须自己按位压缩。
+		if (pix.IsMonochrome && spots == 0) {
+			var bmp = new Bitmap(w, h, PixelFormat.Format1bppIndexed);
+
+			// 1bpp 必须显式设置调色板：0 = 黑，1 = 白
+			var palette = bmp.Palette;
+			palette.Entries[0] = Color.Black;
+			palette.Entries[1] = Color.White;
+			bmp.Palette = palette;
+
+			var data = bmp.LockBits(true);
+			try {
+				Copy1bppImage(pix, w, h, hasAlpha, data);
+			}
+			finally {
+				bmp.UnlockBits(data);
+			}
+			return bmp;
+		}
 
 		// ── 1. 灰度 → 8bpp Indexed ──
 		if ((colorants == 1 && !hasAlpha || colorants == 0 && hasAlpha) && spots == 0) {
@@ -299,7 +321,7 @@ public static class MuPDFExtensions
 	/// <summary>
 	/// 将 Pixmap 的数据转换为 <see cref="Bitmap"/>。
 	/// </summary>
-	public static unsafe Bitmap ToBitmap(this Pixmap pix, ImageRendererOptions options) {
+	public static Bitmap ToBitmap(this Pixmap pix, ImageRendererOptions options) {
 		int width = pix.Width;
 		int height = pix.Height;
 		bool grayscale = options.ColorSpace == (ColorSpace)ColorspaceKind.Gray;
@@ -322,6 +344,41 @@ public static class MuPDFExtensions
 			bmp.SetResolution(options.Dpi, options.Dpi);
 		}
 		return bmp;
+	}
+
+	/// <summary>
+	/// 将 MuPDF 单色 Pixmap（1 字节/像素，值 0 或 255）压缩为 1bpp 位流。
+	/// 目标位序：MSB 对应最左侧像素；目标行按 BitmapData.Stride 对齐。
+	/// </summary>
+	static unsafe void Copy1bppImage(Pixmap pix, int width, int height, bool invert, BitmapData imageData) {
+		var ptrSrc = (byte*)pix.Samples;
+		var ptrDest = (byte*)imageData.Scan0;
+		int srcStride = pix.Stride;
+		int destStride = imageData.Stride;   // 已包含 4 字节对齐填充
+
+		for (int y = 0; y < height; y++) {
+			byte* sl = ptrSrc;
+			byte* dl = ptrDest;
+
+			// 目标行整体清零，顺便把行尾填充位也置 0（即黑色）
+			for (int i = 0; i < destStride; i++)
+				dl[i] = 0;
+
+			// 每 8 个像素打包成一个目标字节
+			for (int x = 0; x < width; x += 8) {
+				byte bits = 0;
+				int n = Math.Min(8, width - x);
+				for (int i = 0; i < n; i++) {
+					// 非零即白；invert 时取反
+					bool white = (sl[x + i] != 0) ^ invert;
+					bits |= (byte)((white ? 1 : 0) << (7 - i));
+				}
+				dl[x >> 3] = bits;
+			}
+
+			ptrSrc += srcStride;
+			ptrDest += destStride;
+		}
 	}
 
 	/// <summary>
