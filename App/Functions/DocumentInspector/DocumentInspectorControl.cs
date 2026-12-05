@@ -22,6 +22,39 @@ namespace PDFPatcher.Functions;
 public sealed partial class DocumentInspectorControl : FunctionControl, IDocumentEditor
 {
 	static readonly PdfObjectType[] __XmlExportableTypes = [PdfObjectType.Page, PdfObjectType.Pages, PdfObjectType.Trailer];
+	static readonly Kind[] __AddObjectItemKinds = [Kind.Name, Kind.String, Kind.Dictionary, Kind.Array, Kind.Float, Kind.Boolean];
+	static readonly Kind[] __PdfObjectKinds = [ Kind.Null, Kind.Array, Kind.Boolean,
+			Kind.Dictionary, Kind.Reference, Kind.Name,
+			Kind.Integer, Kind.Float, Kind.Stream, Kind.String ];
+	static readonly string[] __NodeKinds = ["Document", "Pages", "Page", "PageCommands", "Image", "Form", "Font", "Resources", "Hidden", "GoToPage", "Outline", "Null"];
+	static readonly string[] __OpAndPdfDataTypes = [
+			"q", "Tm", "cm", "gs", "ri", "CS", "cs",
+			"RG", "rg", "scn", "SCN", "sc", "SC", "K", "k",
+			"g", "G", "s", "S",
+			"f", "F", "f*", "b", "B", "b*", "B*",
+			"Tf", "Tz", "Ts", "T*", "Td", "TD",
+			"TJ", "Tj", "'", "\"",
+			"Tk", "Tr", "Tc", "Tw", "TL",
+			"BI", "BT", "BDC", "BMC",
+			"Do",
+			"W*", "W", "c", "v", "y", "l", "re",
+			"m", "h", "n", "w", "J", "j", "M", "d", "i",
+			"pdf:number", "pdf:string", "pdf:name", "pdf:dictionary", "pdf:array", "pdf:boolean",
+			"?" ];
+	static readonly string[] __IconNames = [
+			"op_q", "op_tm", "op_cm", "op_gs", "op_gs", "op_gs", "op_gs",
+			"op_sc", "op_sc", "op_sc", "op_sc", "op_sc", "op_sc", "op_sc", "op_sc",
+			"op_g", "op_g", "op_s", "op_s",
+			"op_f", "op_f", "op_f", "op_b", "op_b", "op_b", "op_b",
+			"Font", "op_Tz", "op_Ts", "op_Td", "op_Td", "op_Td",
+			"op_TJ", "op_TJ", "op_TJ", "op_TJ",
+			"op_Tr", "op_Tr", "op_Tc", "op_Tc", "op_Tl",
+			"Image", "op_BT", "op_BDC", "op_BDC",
+			"Resources",
+			"op_W*", "op_W*", "op_c", "op_c", "op_c", "op_l", "op_re",
+			"op_m", "op_h", "op_h", "op_w", "op_l", "op_l", "op_M_", "op_d", "op_gs",
+			"Number", "String", "Name", "Dictionary", "Array", "Bool",
+			"Error" ];
 	static Dictionary<string, int> __OpNameIcons;
 	static int[] __PdfObjectIcons;
 
@@ -171,10 +204,10 @@ public sealed partial class DocumentInspectorControl : FunctionControl, IDocumen
 			}
 			if (o.Type == PdfObjectType.Normal) {
 				var po = o.Value;
-				if (po == null) {
+				if (po is null) {
 					return;
 				}
-				if (po.TypeKind == Kind.Reference) {
+				if (po.IsKind(Kind.Reference)) {
 					olvItem.UseItemStyleForSubItems = false;
 					olvItem.SubItems[_ValueColumn.Index].ForeColor = SystemColors.HotTrack;
 				}
@@ -218,7 +251,7 @@ public sealed partial class DocumentInspectorControl : FunctionControl, IDocumen
 		_AddBooleanNode.Image = _ObjectTypeIcons.Images["Bool"];
 
 		_addPdfObjectMenuItems = [_AddNameNode, _AddStringNode, _AddDictNode, _AddArrayNode, _AddNumberNode, _AddBooleanNode];
-		_pdfTypeForAddObjectMenuItems = [Kind.Name, Kind.String, Kind.Dictionary, Kind.Array, Kind.Float, Kind.Boolean];
+		_pdfTypeForAddObjectMenuItems = __AddObjectItemKinds;
 
 		_OpenButton.DropDownOpening += FileListHelper.OpenPdfButtonDropDownOpeningHandler;
 		_OpenButton.DropDownItemClicked += (s, args) => {
@@ -312,7 +345,7 @@ public sealed partial class DocumentInspectorControl : FunctionControl, IDocumen
 			if (m.Type == PdfObjectType.PageCommands) {
 				i += (_ObjectDetailBox.VirtualListDataSource as TreeListView.Tree).GetVisibleDescendentCount(m);
 			}
-			if (m.ExtensiveObject != null && m.Value != null && m.Value.TypeKind == Kind.Reference) {
+			if (m.ExtensiveObject != null && m.Value.IsKind(Kind.Reference)) {
 				var mv = m.Value as PdfReference;
 				if (mv.Number == v.Number && mv.Generation == v.Generation && m != r) {
 					_ObjectDetailBox.RefreshObject(m);
@@ -364,14 +397,11 @@ public sealed partial class DocumentInspectorControl : FunctionControl, IDocumen
 			return;
 		}
 		_ExpandButton.Enabled = _CollapseButton.Enabled = true;
-		_ViewButton.Enabled = false;
-		_DeleteButton.Enabled = false;
-		_ExportButton.Enabled = false;
-		_AddObjectMenu.Enabled = false;
+		_ViewButton.Enabled = _DeleteButton.Enabled = _ExportButton.Enabled = _AddObjectMenu.Enabled = false;
 		if (_ObjectDetailBox.GetModelObject(si.Index) is not DocumentObject d) {
 			return;
 		}
-		if (d.Value != null && (d.Value.TypeKind == Kind.Reference || d.Value.TypeKind == Kind.Stream)) {
+		if (d.Value is not null && d.Value.TypeKind.CeqAny(Kind.Reference, Kind.Stream)) {
 			var s = d.Value as PdfStream ?? d.ExtensiveObject as PdfStream;
 			if (s is not null) {
 				_ViewButton.Enabled = !d.Name.HasPrefix("Font");
@@ -399,9 +429,14 @@ public sealed partial class DocumentInspectorControl : FunctionControl, IDocumen
 		}
 		var i = PdfStructInfo.GetInfo(d.Parent.GetContextName(), d.Name);
 		string t = null;
-		var o = d.ExtensiveObject as PdfObject ?? d.Value;
-		if (o != null) {
-			t = o.TypeKind.GetName();
+		if (d.Value.IsKind(Kind.Reference)) {
+			t = "reference → " + (d.Value.UnderlyingObject?.TypeKind.GetName() ?? "?");
+		}
+		else {
+			var o = d.ExtensiveObject as PdfObject ?? d.Value;
+			if (o is not null) {
+				t = o.TypeKind.GetName();
+			}
 		}
 		ShowDescription(String.IsNullOrEmpty(i.Name) || d.Name == i.Name ? d.Name : $"{d.Name}:{i.Name}", i.Description, t, d);
 		_DeleteButton.Enabled = !i.IsRequired && d != null
@@ -433,60 +468,27 @@ public sealed partial class DocumentInspectorControl : FunctionControl, IDocumen
 	}
 
 	Dictionary<string, int> InitOpNameIcons() {
-		var p = new string[] { "Document", "Pages", "Page", "PageCommands", "Image", "Form", "Font", "Resources", "Hidden", "GoToPage", "Outline", "Null" };
-		var n = new string[] {
-			"q", "Tm", "cm", "gs", "ri", "CS", "cs",
-			"RG", "rg", "scn", "SCN", "sc", "SC", "K", "k",
-			"g", "G", "s", "S",
-			"f", "F", "f*", "b", "B", "b*", "B*",
-			"Tf", "Tz", "Ts", "T*", "Td", "TD",
-			"TJ", "Tj", "'", "\"",
-			"Tk", "Tr", "Tc", "Tw", "TL",
-			"BI", "BT", "BDC", "BMC",
-			"Do",
-			"W*", "W", "c", "v", "y", "l", "re",
-			"m", "h", "n", "w", "J", "j", "M", "d", "i",
-			"pdf:number", "pdf:string", "pdf:name", "pdf:dictionary", "pdf:array", "pdf:boolean",
-			"?" };
-		var ico = new string[] {
-			"op_q", "op_tm", "op_cm", "op_gs", "op_gs", "op_gs", "op_gs",
-			"op_sc", "op_sc", "op_sc", "op_sc", "op_sc", "op_sc", "op_sc", "op_sc",
-			"op_g", "op_g", "op_s", "op_s",
-			"op_f", "op_f", "op_f", "op_b", "op_b", "op_b", "op_b",
-			"Font", "op_Tz", "op_Ts", "op_Td", "op_Td", "op_Td",
-			"op_TJ", "op_TJ", "op_TJ", "op_TJ",
-			"op_Tr", "op_Tr", "op_Tc", "op_Tc", "op_Tl",
-			"Image", "op_BT", "op_BDC", "op_BDC",
-			"Resources",
-			"op_W*", "op_W*", "op_c", "op_c", "op_c", "op_l", "op_re",
-			"op_m", "op_h", "op_h", "op_w", "op_l", "op_l", "op_M_", "op_d", "op_gs",
-			"Number", "String", "Name", "Dictionary", "Array", "Bool",
-			"Error" };
-		var d = new Dictionary<string, int>(n.Length + p.Length);
-		foreach (var i in p) {
+		var d = new Dictionary<string, int>(__OpAndPdfDataTypes.Length + __NodeKinds.Length);
+		foreach (var i in __NodeKinds) {
 			d.Add(i, _ObjectTypeIcons.Images.IndexOfKey(i));
 		}
-		for (int i = 0; i < n.Length; i++) {
-			d.Add(n[i], _ObjectTypeIcons.Images.IndexOfKey(ico[i]));
+		for (int i = 0; i < __OpAndPdfDataTypes.Length; i++) {
+			d.Add(__OpAndPdfDataTypes[i], _ObjectTypeIcons.Images.IndexOfKey(__IconNames[i]));
 		}
 		return d;
 	}
 	int[] InitPdfObjectIcons() {
-		var n = new Kind[] { Kind.Null, Kind.Array, Kind.Boolean,
-			Kind.Dictionary, Kind.Reference, Kind.Name,
-			Kind.Float, Kind.Stream, Kind.String };
 		var d = new int[(int)Kind.Unknown];
-		foreach (Kind kind in n) {
+		foreach (Kind kind in __PdfObjectKinds) {
 			d[(int)kind] = _ObjectTypeIcons.Images.IndexOfKey(kind.GetName());
 		}
-		d[(int)Kind.Integer] = _ObjectTypeIcons.Images.IndexOfKey(Kind.Integer.GetName());
 		return d;
 	}
 
 	static int GetImageKey(DocumentObject d) {
 		if (d.Value is not null) {
 			var po = d.Value;
-			if (po.TypeKind == Kind.Reference && d.ExtensiveObject is PdfObject e) {
+			if (po.IsKind(Kind.Reference) && d.ExtensiveObject is PdfObject e) {
 				po = e;
 			}
 			return __PdfObjectIcons[(int)po.TypeKind];
@@ -551,7 +553,7 @@ public sealed partial class DocumentInspectorControl : FunctionControl, IDocumen
 			if (n.Parent.Value is not PdfObject po) {
 				return;
 			}
-			if (po.TypeKind == Kind.Reference) {
+			if (po.IsKind(Kind.Reference)) {
 				po = n.Parent.ExtensiveObject as PdfObject;
 			}
 			if (po.IsContainer()

@@ -12,26 +12,35 @@ namespace MuPDF.Extensions;
 public static class MuPDFExtensions
 {
 	#region 文档基础结构
+	public static bool IsKind(this PdfObject obj, Kind kind) {
+		return obj?.TypeKind == kind;
+	}
 	public static bool IsContainer(this PdfObject obj) {
 		return obj.TypeKind.CeqAny(Kind.Dictionary, Kind.Array, Kind.Stream);
 	}
 	public static TObj Get<TObj>(this PdfArray array, int index) where TObj : PdfObject {
-		return array[index].UnderlyingObject as TObj;
+		return array?[index].UnderlyingObject as TObj;
 	}
 	public static TObj Get<TObj>(this PdfDictionary dict, int index) where TObj : PdfObject {
-		return dict[index].Value.UnderlyingObject as TObj;
+		return dict?[index].Value.UnderlyingObject as TObj;
 	}
 	public static TObj Get<TObj>(this PdfDictionary dict, PdfNames key) where TObj : PdfObject {
-		return dict[key].UnderlyingObject as TObj;
+		return dict?.GetObject(key) as TObj;
+	}
+	public static TObj Get<TObj>(this PdfDictionary dict, string key) where TObj : PdfObject {
+		return dict?.GetObject(key) as TObj;
 	}
 	public static bool TryGet<TObj>(this PdfDictionary dict, PdfNames key, out TObj value) where TObj : PdfObject {
-		return (value = dict[key].UnderlyingObject as TObj) is not null;
+		return (value = dict?.GetObject(key) as TObj) is not null;
 	}
 	public static bool HasNameValue(this PdfDictionary dict, PdfNames key, PdfNames valueToCompare) {
-		return (dict[key].UnderlyingObject as PdfName)?.Equals(valueToCompare) == true;
+		return (dict?.GetObject(key) as PdfName)?.Equals(valueToCompare) == true;
 	}
 	public static TObj Get<TObj>(this PdfDictionary dict, PdfNames key, PdfNames alias) where TObj : PdfObject {
-		return dict.GetValue(key, alias).UnderlyingObject as TObj;
+		return dict?.GetObject(key, alias) as TObj;
+	}
+	public static TObj UnderlyingAs<TObj>(this PdfReference pdfRef) where TObj : PdfObject {
+		return pdfRef?.UnderlyingObject as TObj;
 	}
 
 	public static string GetName(this Kind kind) {
