@@ -18,5 +18,13 @@ sealed class GraphicsState
 	public Matrix Ctm { get; internal set; } // Current Transformation Matrix
 	public string Text { get; internal set; } // last output text
 
+	public GraphicsState() {
+		Ctm = TextMatrix = TextLineMatrix = Matrix.Identity;
+	}
+
+	public void SetTextMatrices(Matrix matrix) {
+		TextMatrix = TextLineMatrix = matrix;
+	}
+
 	public GraphicsState Clone() => (GraphicsState)MemberwiseClone();
 }

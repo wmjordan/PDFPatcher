@@ -25,7 +25,7 @@
 		/// 使用代码编辑器修改此方法的内容。
 		/// </summary>
 		private void InitializeComponent () {
-			this._TextBox = new System.Windows.Forms.RichTextBox();
+			this._TextBox = new PDFPatcher.Functions.PdfContentBox();
 			this._OkButton = new System.Windows.Forms.Button();
 			this._CancelButton = new System.Windows.Forms.Button();
 			this.label1 = new System.Windows.Forms.Label();
@@ -124,7 +124,7 @@
 
 		#endregion
 
-		private System.Windows.Forms.RichTextBox _TextBox;
+		private PDFPatcher.Functions.PdfContentBox _TextBox;
 		private System.Windows.Forms.Button _OkButton;
 		private System.Windows.Forms.Button _CancelButton;
 		private System.Windows.Forms.Label label1;

@@ -1,6 +1,4 @@
-﻿using PDFPatcher.Processor.ContentParser;
-
-namespace PDFPatcher.Functions.Editor;
+﻿namespace PDFPatcher.Functions.Editor;
 
 sealed class PagePropertiesCommand : IEditorCommand
 {
@@ -15,6 +13,7 @@ sealed class PagePropertiesCommand : IEditorCommand
 		f.Location = v.PointToScreen(v.TransposeVirtualImageToClient(l.X, l.Y));
 		f.Show();
 		f.LoadPage(controller.Model.PdfDocument, page);
+		f.Activate();
 	}
 
 	private static PagePropertyForm GetDialog() {
@@ -22,11 +21,6 @@ sealed class PagePropertiesCommand : IEditorCommand
 			return _dialog;
 		}
 		_dialog = new PagePropertyForm();
-		_dialog.Deactivate += (s, args) => {
-			_dialog.Close();
-			_dialog.Dispose();
-			_dialog = null;
-		};
 		return _dialog;
 	}
 

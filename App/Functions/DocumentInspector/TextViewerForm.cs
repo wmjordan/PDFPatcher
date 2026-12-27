@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Drawing;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
@@ -78,7 +79,7 @@ namespace PDFPatcher.Functions
 			}
 			_TextBox.Clear();
 			_TextBox.BackColor = Color.FloralWhite;
-			ContentStreamViewer.SetContent(_TextBox, _Data);
+			_TextBox.SetContent(Processor.ContentParser.ContentStreamParser.Parse(_Data).Select(i => new Processor.ContentParser.ContentState(null, i)), formatted: true);
 			_ReformatButton.Enabled = false;
 		}
 	}

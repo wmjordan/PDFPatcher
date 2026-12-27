@@ -50,12 +50,21 @@
 			this._SizeColumn = ((BrightIdeasSoftware.OLVColumn)(new BrightIdeasSoftware.OLVColumn()));
 			this.label7 = new System.Windows.Forms.Label();
 			this._OpPage = new System.Windows.Forms.TabPage();
-			this._OpBox = new System.Windows.Forms.RichTextBox();
+			this._OpBox = new PDFPatcher.Functions.PdfContentBox();
+			this._ImagesPage = new System.Windows.Forms.TabPage();
+			this._ImagesBox = new BrightIdeasSoftware.ObjectListView();
+			this._NameColumn = ((BrightIdeasSoftware.OLVColumn)(new BrightIdeasSoftware.OLVColumn()));
+			this._WidthColumn = ((BrightIdeasSoftware.OLVColumn)(new BrightIdeasSoftware.OLVColumn()));
+			this._HeightColumn = ((BrightIdeasSoftware.OLVColumn)(new BrightIdeasSoftware.OLVColumn()));
+			this._ImageSourceColumn = ((BrightIdeasSoftware.OLVColumn)(new BrightIdeasSoftware.OLVColumn()));
+			this._CompressedTypeColumn = ((BrightIdeasSoftware.OLVColumn)(new BrightIdeasSoftware.OLVColumn()));
 			this._MainTab.SuspendLayout();
 			this._DimensionPage.SuspendLayout();
 			this._TextStylePage.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)(this._TextStyleBox)).BeginInit();
 			this._OpPage.SuspendLayout();
+			this._ImagesPage.SuspendLayout();
+			((System.ComponentModel.ISupportInitialize)(this._ImagesBox)).BeginInit();
 			this.SuspendLayout();
 			// 
 			// _CloseButton
@@ -179,6 +188,7 @@
 			this._MainTab.Controls.Add(this._DimensionPage);
 			this._MainTab.Controls.Add(this._TextStylePage);
 			this._MainTab.Controls.Add(this._OpPage);
+			this._MainTab.Controls.Add(this._ImagesPage);
 			this._MainTab.Location = new System.Drawing.Point(12, 12);
 			this._MainTab.Name = "_MainTab";
 			this._MainTab.SelectedIndex = 0;
@@ -261,6 +271,7 @@
 			// 
 			this._TextStyleBox.AllColumns.Add(this._FontNameColumn);
 			this._TextStyleBox.AllColumns.Add(this._SizeColumn);
+			this._TextStyleBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
 			this._TextStyleBox.CellEditUseWholeCell = false;
 			this._TextStyleBox.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
             this._FontNameColumn,
@@ -309,10 +320,70 @@
 			this._OpBox.Dock = System.Windows.Forms.DockStyle.Fill;
 			this._OpBox.Location = new System.Drawing.Point(3, 3);
 			this._OpBox.Name = "_OpBox";
+			this._OpBox.DetectUrls = false;
 			this._OpBox.ReadOnly = true;
 			this._OpBox.Size = new System.Drawing.Size(325, 176);
 			this._OpBox.TabIndex = 0;
 			this._OpBox.Text = "";
+			// 
+			// _ImagesPage
+			// 
+			this._ImagesPage.Controls.Add(this._ImagesBox);
+			this._ImagesPage.Location = new System.Drawing.Point(4, 22);
+			this._ImagesPage.Name = "_ImagesPage";
+			this._ImagesPage.Padding = new System.Windows.Forms.Padding(3);
+			this._ImagesPage.Size = new System.Drawing.Size(331, 182);
+			this._ImagesPage.TabIndex = 4;
+			this._ImagesPage.Text = "资源";
+			this._ImagesPage.UseVisualStyleBackColor = true;
+			// 
+			// _ImagesBox
+			// 
+			this._ImagesBox.AllColumns.Add(this._NameColumn);
+			this._ImagesBox.AllColumns.Add(this._WidthColumn);
+			this._ImagesBox.AllColumns.Add(this._HeightColumn);
+			this._ImagesBox.AllColumns.Add(this._ImageSourceColumn);
+			this._ImagesBox.AllColumns.Add(this._CompressedTypeColumn);
+			this._ImagesBox.CellEditUseWholeCell = false;
+			this._ImagesBox.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
+            this._NameColumn,
+            this._WidthColumn,
+            this._HeightColumn,
+			this._ImageSourceColumn,
+            this._CompressedTypeColumn});
+			this._ImagesBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+			this._ImagesBox.Cursor = System.Windows.Forms.Cursors.Default;
+			this._ImagesBox.HideSelection = false;
+			this._ImagesBox.Location = new System.Drawing.Point(6, 6);
+			this._ImagesBox.Name = "_ImagesBox";
+			this._ImagesBox.ShowGroups = false;
+			this._ImagesBox.Size = new System.Drawing.Size(319, 170);
+			this._ImagesBox.TabIndex = 0;
+			this._ImagesBox.UseCompatibleStateImageBehavior = false;
+			this._ImagesBox.View = System.Windows.Forms.View.Details;
+			// 
+			// _NameColumn
+			// 
+			this._NameColumn.Hyperlink = true;
+			this._NameColumn.Text = "名称";
+			this._NameColumn.Width = 64;
+			// 
+			// _WidthColumn
+			// 
+			this._WidthColumn.Text = "宽度";
+			// 
+			// _HeightColumn
+			// 
+			this._HeightColumn.Text = "高度";
+			// 
+			// _CompressedTypeColumn
+			// 
+			this._CompressedTypeColumn.Text = "压缩类型";
+			this._CompressedTypeColumn.Width = 100;
+			// 
+			// _ImageSourceColumn
+			// 
+			this._ImageSourceColumn.Text = "图像来源";
 			// 
 			// PagePropertyForm
 			// 
@@ -335,6 +406,8 @@
 			this._TextStylePage.PerformLayout();
 			((System.ComponentModel.ISupportInitialize)(this._TextStyleBox)).EndInit();
 			this._OpPage.ResumeLayout(false);
+			this._ImagesPage.ResumeLayout(false);
+			((System.ComponentModel.ISupportInitialize)(this._ImagesBox)).EndInit();
 			this.ResumeLayout(false);
 
 		}
@@ -366,6 +439,13 @@
 		private System.Windows.Forms.TextBox _WidthBox;
 		private System.Windows.Forms.Label label8;
 		private System.Windows.Forms.TabPage _OpPage;
-		private System.Windows.Forms.RichTextBox _OpBox;
+		private PDFPatcher.Functions.PdfContentBox _OpBox;
+		private System.Windows.Forms.TabPage _ImagesPage;
+		private BrightIdeasSoftware.ObjectListView _ImagesBox;
+		private BrightIdeasSoftware.OLVColumn _NameColumn;
+		private BrightIdeasSoftware.OLVColumn _WidthColumn;
+		private BrightIdeasSoftware.OLVColumn _HeightColumn;
+		private BrightIdeasSoftware.OLVColumn _CompressedTypeColumn;
+		private BrightIdeasSoftware.OLVColumn _ImageSourceColumn;
 	}
 }

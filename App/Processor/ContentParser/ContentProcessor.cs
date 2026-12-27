@@ -7,9 +7,9 @@ using PDFPatcher.Common;
 
 namespace PDFPatcher.Processor.ContentParser;
 
-sealed class ContentProcessor : IDisposable
+sealed class ContentProcessor(Document document) : IDisposable
 {
-	readonly Document _document;
+	readonly Document _document = document;
 	readonly Stack<GraphicsState> _stateStack = new();
 	readonly Dictionary<string, FontDescriptor> _fontMap = [];
 	readonly Dictionary<PdfReference, FontDescriptor> _gsFontMap = [];
@@ -18,16 +18,17 @@ sealed class ContentProcessor : IDisposable
 	StringBuilder _textBuffer;
 	bool _disposed;
 
-	public ContentProcessor(Document document) {
-		_document = document;
-		_state.Ctm = Matrix.Identity;
-	}
-
 	public IEnumerable<ContentState> Process(int pageNumber) {
+		ResetState();
 		using var p = _document.LoadPage(pageNumber);
 		foreach (var state in Process(p.GetContentBytes(), new ResourceStack(p.Resources))) {
 			yield return state;
 		}
+	}
+
+	void ResetState() {
+		_state = new();
+		_stateStack.Clear();
 	}
 
 	public IEnumerable<ContentState> Process(byte[] contentBytes, ResourceStack resourceStack) {
@@ -36,6 +37,7 @@ sealed class ContentProcessor : IDisposable
 	}
 
 	IEnumerable<ContentState> Process(IEnumerable<Operation> operations) {
+		float tx, ty;
 		foreach (var op in operations) {
 			switch (op.Info.Kind) {
 				// 图形状态
@@ -68,17 +70,27 @@ sealed class ContentProcessor : IDisposable
 					_state.CharSpacing = op.GetDoubleOperand(0);
 					break;
 				case RenderCommandKind.SetTextMatrix: // Tm
-					_state.TextMatrix = MakeMatrix(op.Operands);
-					_state.TextLineMatrix = _state.TextMatrix;
+					_state.SetTextMatrices(MakeMatrix(op.Operands));
 					break;
 				case RenderCommandKind.MoveText: // Td
-					_state.TextMatrix.TranslateTo(op.Operands[0].AsFloat(), op.Operands[1].AsFloat());
+					tx = op.GetSingleOperand(0);
+					ty = op.GetSingleOperand(1);
+					_state.SetTextMatrices(Matrix.Translate(tx, ty).Concat(_state.TextLineMatrix));
 					break;
 
 				// 文本显示
-				case RenderCommandKind.ShowText: // Tj
 				case RenderCommandKind.NextLineShowText: // '
+					_state.SetTextMatrices(Matrix.Translate(0, (float)-_state.TextLeading).Concat(_state.TextLineMatrix));
+					ProcessText(op);
+					break;
+
 				case RenderCommandKind.MoveToNextLineAndShowText: // "
+					_state.WordSpacing = op.GetDoubleOperand(0);
+					_state.CharSpacing = op.GetDoubleOperand(1);
+					_state.SetTextMatrices(Matrix.Translate(0, (float)-_state.TextLeading).Concat(_state.TextLineMatrix));
+					ProcessText(op);
+					break;
+				case RenderCommandKind.ShowText: // Tj
 				case RenderCommandKind.ShowTextWithSpacing: // TJ
 					ProcessText(op);
 					break;
@@ -99,13 +111,13 @@ sealed class ContentProcessor : IDisposable
 					_state.TextRise = op.GetDoubleOperand(0);
 					break;
 				case RenderCommandKind.MoveTextSetLeading: // TD
-					var tx = op.GetSingleOperand(0);
-					var ty = op.GetSingleOperand(1);
+					tx = op.GetSingleOperand(0);
+					ty = op.GetSingleOperand(1);
 					_state.TextLeading = -ty; // 规范：TD 设置 leading 为 -ty
-					_state.TextMatrix.TranslateTo(tx, ty);
+					_state.SetTextMatrices(Matrix.Translate(tx, ty).Concat(_state.TextLineMatrix));
 					break;
 				case RenderCommandKind.NextLine: // T* 移动到下一行起始：相当于 Td 0 -TL
-					_state.TextMatrix.TranslateTo(0, (float)-_state.TextLeading);
+					_state.SetTextMatrices(Matrix.Translate(0, (float)-_state.TextLeading).Concat(_state.TextLineMatrix));
 					break;
 				case RenderCommandKind.BeginText: // BT 初始化文本矩阵和文本行矩阵为单位矩阵
 					_state.TextMatrix = Matrix.Identity;
@@ -126,7 +138,7 @@ sealed class ContentProcessor : IDisposable
 				//	break;
 			}
 
-			yield return new ContentState(_state, op);
+			yield return new ContentState(_state.Clone(), op);
 		}
 	}
 

@@ -21,6 +21,7 @@ sealed class OperatorInfo(
 	public string Description { get; } = description;
 	public OperatorCategory Category { get; } = category;
 	public OperatorSemantic Semantic { get; } = semantic;
+	public bool HasOutput => Semantic == OperatorSemantic.ContentOutput;
 
 	/// <summary>
 	/// 参数数量掩码。

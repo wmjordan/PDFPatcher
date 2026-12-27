@@ -4,13 +4,18 @@ using System.Windows.Forms;
 using BrightIdeasSoftware;
 using MuPDF;
 using PDFPatcher.Common;
+using PDFPatcher.Processor;
+using PDFPatcher.Processor.ContentParser;
+using PDFPatcher.Processor.Imaging;
 using MuRectangle = MuPDF.Box;
 
 namespace PDFPatcher.Functions.Editor;
 
 sealed partial class PagePropertyForm : DraggableForm
 {
+	static readonly ImageExtracterOptions __Options = new() { ExtractAnnotationImages  = true };
 	Document _document;
+	bool _opLoaded, _imageLoaded, _keepOnDeactivate;
 
 	public int PageNumber { get; set; }
 
@@ -21,21 +26,92 @@ sealed partial class PagePropertyForm : DraggableForm
 
 	void OnLoad() {
 		MinimumSize = Size;
-		_MainTab.SelectedIndexChanged += UpdateOpPage;
+		_MainTab.SelectedIndexChanged += UpdatePage;
 		_PageDimensionBox.SelectedIndexChanged += _PageDimensionBox_SelectedIndexChanged;
-		_CloseButton.Click += (s, args) => Hide();
+		_CloseButton.Click += (s, args) => Close();
 		_FontNameColumn.AsTyped<MuFontAndSize>(f => f.AspectGetter = o => o.FontName);
 		_SizeColumn.AsTyped<MuFontAndSize>(f => f.AspectGetter = o => o.Size);
 		_TextStyleBox.ScaleColumnWidths();
+		Deactivate += CloseOnDeactivate;
 	}
 
-	void UpdateOpPage(object sender, EventArgs e) {
-		if (_document != null && _MainTab.SelectedTab == _OpPage) {
+	void CloseOnDeactivate(object sender, EventArgs e) {
+		if (_keepOnDeactivate) {
+			return;
+		}
+		Deactivate -= CloseOnDeactivate;
+		Close();
+		Dispose();
+	}
+
+	void UpdatePage(object sender, EventArgs e) {
+		var t = _MainTab.SelectedTab;
+		if (t == _OpPage) {
+			if (_opLoaded) { return; }
 			using (var p = new Processor.ContentParser.ContentProcessor(_document)) {
-				ContentStreamViewer.SetContent(_OpBox, p, PageNumber);
+				_OpBox.SetContent(p.Process(PageNumber - 1), null, true, s => s.Operation.Kind switch {
+					RenderCommandKind.ShowText
+						or RenderCommandKind.MoveToNextLineAndShowText
+						or RenderCommandKind.NextLineShowText
+						or RenderCommandKind.ShowTextWithSpacing => s.Text.Replace("\n", "\\n"),
+					RenderCommandKind.SetFont => s.GraphicsState.CurrentFontName,
+					_ => null,
+				});
 			}
-			_document = null;
-			_MainTab.SelectedIndexChanged -= UpdateOpPage;
+			_opLoaded = true;
+		}
+		else if (t == _ImagesPage) {
+			if (_imageLoaded) { return; }
+
+			try {
+				InitImagesPage();
+			}
+			catch (Exception ex) {
+				this.ErrorBox("列出图像信息", ex);
+			}
+			_imageLoaded = true;
+		}
+	}
+
+	void InitImagesPage() {
+		var ex = new MuImageExtractor(__Options);
+		ex.ExtractPageImages(_document, PageNumber);
+		if (ex.Images.Count != 0) {
+			_ImagesBox.ScaleColumnWidths();
+			_ImagesBox.UseHyperlinks = true;
+			_NameColumn.AsTyped<MuImageExtractor.ImageInfo>(i => i.AspectGetter = info => info.Name);
+			_WidthColumn.AsTyped<MuImageExtractor.ImageInfo>(i => i.AspectGetter = info => info.Width.ToText());
+			_HeightColumn.AsTyped<MuImageExtractor.ImageInfo>(i => i.AspectGetter = info => info.Height.ToText());
+			_CompressedTypeColumn.AsTyped<MuImageExtractor.ImageInfo>(i => i.AspectGetter = info => info.Type);
+			_ImageSourceColumn.AsTyped<MuImageExtractor.ImageInfo>(i => i.AspectGetter = info => info.SourceName);
+			_ImagesBox.HyperlinkClicked += ImagesBox_HyperlinkClicked;
+			_ImagesBox.Objects = ex.Images;
+		}
+	}
+
+	void ImagesBox_HyperlinkClicked(object sender, HyperlinkClickedEventArgs e) {
+		var i = e.Model as MuImageExtractor.ImageInfo;
+		_keepOnDeactivate = true;
+		try {
+			using var img = _document.LoadImage(i.PdfRef);
+			var ext = img.SuggestImageFileExtension();
+			using var dialog = new SaveFileDialog() {
+				FileName = PageNumber + ext,
+				Filter = Constants.FileExtensions.ImageFilter,
+				AddExtension = true,
+				DefaultExt = ext,
+				Title = "选择保存文件的位置"
+			};
+			if (dialog.ShowDialog() == DialogResult.Cancel) {
+				return;
+			}
+			img.Save(dialog.FileName);
+		}
+		catch (Exception ex) {
+			this.ErrorBox("提取图像", ex);
+		}
+		finally {
+			_keepOnDeactivate = false;
 		}
 	}
 
@@ -80,11 +156,6 @@ sealed partial class PagePropertyForm : DraggableForm
 		_LeftBox.Text = r.Left.ToText();
 		_WidthBox.Text = r.Width.ToText();
 		_HeightBox.Text = r.Height.ToText();
-	}
-
-	protected override void OnDeactivate(EventArgs e) {
-		Hide();
-		base.OnDeactivate(e);
 	}
 
 	sealed class Box(MuRectangle rect, string title)
