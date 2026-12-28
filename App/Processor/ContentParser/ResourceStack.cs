@@ -28,11 +28,13 @@ sealed class ResourceStack
 		foreach (var layer in _stack) {
 			var res = layer.GetValue(resourceType).UnderlyingObject;
 			if (res is PdfDictionary dict) {
-				return dict.GetValue(resName).UnderlyingObject as PdfDictionary;
+				var v = dict.GetValue(resName);
+				if (v.IsNull) {
+					continue;
+				}
+				return v.UnderlyingObject as PdfDictionary;
 			}
 		}
 		return null;
 	}
-
-	// 同理 GetXObject, GetExtGState ...
 }
