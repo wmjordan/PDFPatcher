@@ -229,12 +229,16 @@ public sealed class DocumentObject : IHierarchicalObject<DocumentObject>
 		return -1;
 	}
 
-	DocumentObject GetPageObject() {
+	public DocumentObject GetPageObject() {
 		var p = this;
 		while (p?.Type != PdfObjectType.Page) {
 			p = p.Parent;
 		}
 		return p;
+	}
+
+	public TObj TryGetPdfObject<TObj>() where TObj : PdfObject {
+		return Value?.UnderlyingObject as TObj;
 	}
 
 	private static string GetItemValueText(PdfObject po, PdfObject eo) {
@@ -370,53 +374,18 @@ public sealed class DocumentObject : IHierarchicalObject<DocumentObject>
 		}
 	}
 
-	private void PopulateChildrenForSpecialObject() {
+	void PopulateChildrenForSpecialObject() {
 		var pdf = OwnerDocument.Document;
 		switch (Type) {
-			case PdfObjectType.Pages: {
-					if (pdf.PageCount == 0) {
-						return;
-					}
-					var r = PageRangeCollection.Parse(ExtensiveObject as string, 1, pdf.PageCount, true);
-					var pn = new DocumentObject[r.TotalPages];
-					var i = 0;
-					foreach (var item in r) {
-						foreach (var p in item) {
-							pn[i++] = new DocumentObject(OwnerDocument, this, $"第{p}页", null, PdfObjectType.Page) { ExtensiveObject = p - 1 };
-						}
-					}
-					_Children = pn;
-					break;
+			case PdfObjectType.Pages:
+				if (pdf.PageCount == 0) {
+					return;
 				}
-			case PdfObjectType.PageCommands: {
-					// 解释页面指令
-					using var cp = new ContentProcessor(pdf);
-					IEnumerable<ContentState> contentStates;
-					try {
-						switch (Parent.Type) {
-							case PdfObjectType.Page:
-								contentStates = cp.Process((int)Parent.ExtensiveObject);
-								break;
-							case PdfObjectType.Form: {
-									var form = Parent.Value.UnderlyingObject as PdfStream;
-									var formRes = form.Get<PdfDictionary>(PdfNames.Resources);
-									var pageRes = pdf.GetPageDictionary((int)GetPageObject().ExtensiveObject).Get<PdfDictionary>(PdfNames.Resources);
-									Processor.ContentParser.ResourceStack rs = new(pageRes);
-									rs.Push(formRes);
-									contentStates = cp.Process(form.GetBytes(), rs);
-									break;
-								}
-							default:
-								return;
-						}
-					}
-					catch (Exception ex) {
-						Description = ex.Message;
-						return;
-					}
-					new PageContentOperationPopulator(this).Process(contentStates);
-					break;
-				}
+				ExpandPageNodes(pdf);
+				break;
+			case PdfObjectType.PageCommands:
+				ExplainPageCommands(pdf);
+				break;
 			case PdfObjectType.PageCommand:
 				_Children = __Leaf;
 				break;
@@ -424,6 +393,51 @@ public sealed class DocumentObject : IHierarchicalObject<DocumentObject>
 			//		break;
 			//
 		}
+	}
+
+	bool ExplainPageCommands(Document pdf) {
+		using var cp = new ContentProcessor(pdf);
+		// 解释页面指令
+		IEnumerable<ContentState> contentStates;
+		try {
+			switch (Parent.Type) {
+				case PdfObjectType.Page:
+					contentStates = cp.Process((int)Parent.ExtensiveObject);
+					break;
+				case PdfObjectType.Form:
+					contentStates = ParseFormContentCommands(pdf, cp);
+					break;
+				default:
+					return false;
+			}
+		}
+		catch (Exception ex) {
+			Description = ex.Message;
+			return false;
+		}
+		new PageContentOperationPopulator(this).Process(contentStates);
+		return true;
+	}
+
+	IEnumerable<ContentState> ParseFormContentCommands(Document pdf, ContentProcessor cp) {
+		var form = Parent.Value.UnderlyingObject as PdfStream;
+		var formRes = form.Get<PdfDictionary>(PdfNames.Resources);
+		var pageRes = pdf.GetPageDictionary((int)GetPageObject().ExtensiveObject).Get<PdfDictionary>(PdfNames.Resources);
+		Processor.ContentParser.ResourceStack rs = new(pageRes);
+		rs.Push(formRes);
+		return cp.Process(form.GetBytes(), rs);
+	}
+
+	void ExpandPageNodes(Document pdf) {
+		var r = PageRangeCollection.Parse(ExtensiveObject as string, 1, pdf.PageCount, true);
+		var pn = new DocumentObject[r.TotalPages];
+		var i = 0;
+		foreach (var item in r) {
+			foreach (var p in item) {
+				pn[i++] = new DocumentObject(OwnerDocument, this, $"第{p}页", null, PdfObjectType.Page) { ExtensiveObject = p - 1 };
+			}
+		}
+		_Children = pn;
 	}
 
 	void CreateChildrenList() {

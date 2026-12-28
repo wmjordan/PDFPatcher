@@ -1,11 +1,12 @@
 ﻿using System;
 using System.Drawing;
-using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using CLR;
 using PDFPatcher.Common;
+using PDFPatcher.Model;
+using PDFPatcher.Processor.ContentParser;
 
 namespace PDFPatcher.Functions
 {
@@ -13,6 +14,8 @@ namespace PDFPatcher.Functions
 	{
 		static readonly Regex __EscapeChars = new Regex("[\u0000-\u001F\u0080-\u00FF]", RegexOptions.Compiled);
 		readonly byte[] _Data;
+		readonly Func<DocumentObject, ResourceStack> _ResFactory;
+		readonly DocumentObject _obj;
 
 		///<summary>获取或指定文本内容是否只读。</summary>
 		public bool IsTextReadOnly {
@@ -34,11 +37,12 @@ namespace PDFPatcher.Functions
 			InitializeComponent();
 		}
 
-		public TextViewerForm(byte[] data, bool isTextReadonly, bool isContentStream = false) : this() {
+		public TextViewerForm(byte[] data, bool isTextReadonly, DocumentObject obj, Func<DocumentObject, ResourceStack> resFactory = null) : this() {
 			_Data = data;
 			_EncodingBox.SelectedIndex = 0;
-			_ReformatButton.Visible = isContentStream;
+			_ReformatButton.Visible = (_ResFactory = resFactory) != null;
 			IsTextReadOnly = isTextReadonly;
+			_obj = obj;
 			MinimumSize = Size;
 		}
 
@@ -79,7 +83,17 @@ namespace PDFPatcher.Functions
 			}
 			_TextBox.Clear();
 			_TextBox.BackColor = Color.FloralWhite;
-			_TextBox.SetContent(Processor.ContentParser.ContentStreamParser.Parse(_Data).Select(i => new Processor.ContentParser.ContentState(null, i)), formatted: true);
+			using var cp = new ContentProcessor(_obj.OwnerDocument.Document);
+			_TextBox.SetContent(cp.Process(_Data, _ResFactory(_obj)),
+				formatted: true,
+				commentProvider: s => s.Operation.Kind switch {
+					RenderCommandKind.ShowText
+						or RenderCommandKind.MoveToNextLineAndShowText
+						or RenderCommandKind.NextLineShowText
+						or RenderCommandKind.ShowTextWithSpacing => s.Text.Replace("\n", "\\n"),
+					RenderCommandKind.SetFont => s.GraphicsState.CurrentFontName,
+					_ => null,
+				});
 			_ReformatButton.Enabled = false;
 		}
 	}

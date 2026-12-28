@@ -580,10 +580,19 @@ public sealed partial class DocumentInspectorControl : FunctionControl, IDocumen
 				}
 			}
 			else {
-				var isContentStream = n.Name == "Contents" && n.Parent.Type == PdfObjectType.Page
-					|| n.Parent?.Name == "Contents" && n.Parent.Parent?.Type == PdfObjectType.Page
-					|| n.Children.Any(i => i.Name == "Subtype" && i.LiteralValue == "Form");
-				using var f = new TextViewerForm(s.GetBytes(), true, isContentStream);
+				Func<DocumentObject, Processor.ContentParser.ResourceStack> resFactory =
+					n.Name == "Contents" && n.Parent.Type == PdfObjectType.Page
+						? o => new(o.Parent.TryGetPdfObject<PdfDictionary>().Get<PdfDictionary>(PdfNames.Resources))
+					: n.Parent?.Name == "Contents" && n.Parent.Parent?.Type == PdfObjectType.Page
+						? o => new(o.Parent.Parent.TryGetPdfObject<PdfDictionary>().Get<PdfDictionary>(PdfNames.Resources))
+					: n.Children.Any(i => i.Name == "Subtype" && i.LiteralValue == "Form")
+						? o => {
+							var s = new Processor.ContentParser.ResourceStack(o.GetPageObject().TryGetPdfObject<PdfDictionary>().Get<PdfDictionary>(PdfNames.Resources));
+							s.Push(o.TryGetPdfObject<PdfDictionary>().Get<PdfDictionary>(PdfNames.Resources));
+							return s;
+						}
+						: null;
+				using var f = new TextViewerForm(s.GetBytes(), true, n, resFactory);
 				f.ShowDialog(FindForm());
 			}
 		}
@@ -658,7 +667,7 @@ public sealed partial class DocumentInspectorControl : FunctionControl, IDocumen
 				_pdf.Document.UpdateObject(id, v);
 				v = _pdf.Document.NewReference(id, 0);
 			}
-			((PdfDictionary)documentObject.Value.UnderlyingObject)[new PdfName(f.ObjectName)] = v;
+			documentObject.TryGetPdfObject<PdfDictionary>()[new PdfName(f.ObjectName)] = v;
 			documentObject.PopulateChildren(true);
 			_ObjectDetailBox.RefreshObject(documentObject);
 		}
