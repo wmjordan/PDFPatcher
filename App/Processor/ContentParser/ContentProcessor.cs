@@ -202,25 +202,28 @@ sealed class ContentProcessor(Document document) : IDisposable
 		return new Matrix(tokens[0].AsFloat(), tokens[1].AsFloat(), tokens[2].AsFloat(), tokens[3].AsFloat(), tokens[4].AsFloat(), tokens[5].AsFloat());
 	}
 
-	private void Dispose(bool disposing) {
-		if (!_disposed) {
-			_disposed = true;
+	void Dispose(bool disposing) {
+		if (_disposed) {
+			return;
 		}
+		if (disposing) {
+			foreach (var item in _fontMap) {
+				item.Value.TryDispose();
+			}
+			foreach (var item in _gsFontMap) {
+				item.Value.TryDispose();
+			}
+			GC.SuppressFinalize(this);
+		}
+		_disposed = true;
 	}
 
 	~ContentProcessor() {
-		Dispose(disposing: false);
+		Dispose(false);
 	}
 
 	public void Dispose() {
-		Dispose(disposing: true);
-		foreach (var item in _fontMap) {
-			item.Value.TryDispose();
-		}
-		foreach (var item in _gsFontMap) {
-			item.Value.TryDispose();
-		}
-		GC.SuppressFinalize(this);
+		Dispose(true);
 	}
 }
 
