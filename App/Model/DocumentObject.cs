@@ -490,9 +490,9 @@ public sealed class DocumentObject : IHierarchicalObject<DocumentObject>
 								if (ti.Type == TokenType.String || ti.Type == TokenType.HexString) {
 									d.FriendlyValue = ti.Value.ToString();
 									if (state.GraphicsState.CurrentFont != null) {
-									state.GraphicsState.CurrentFont.DecodeText(ti.Buffer, ti.Offset, ti.Length, sb.Clear());
-									d.Description = sb.ToString();
-								}
+										state.GraphicsState.CurrentFont.DecodeText(ti.Buffer, ti.Offset, ti.Length, sb.Clear());
+										d.Description = sb.ToString();
+									}
 								}
 								o._Children.Add(d);
 							}
@@ -504,11 +504,18 @@ public sealed class DocumentObject : IHierarchicalObject<DocumentObject>
 					goto default;
 				case RenderCommandKind.SetFont:
 					var f = state.GraphicsState;
+					var fn = f.CurrentFontName;
+					if (fn == "Type3 (0 0 R)") {
+						fn = (f.CurrentFont.FontDict?.Locate(PdfNames.FontDescriptor, PdfNames.FontName) as PdfName)?.Name;
+						if (fn?.Length > 7 && fn[6] == '+') {
+							fn = fn.Substring(7);
+						}
+					}
 					o.FriendlyValue = String.Concat(
-						Constants.Content.OperandNames.ResourceName, "：", f.CurrentFontName, "; ",
+						Constants.Content.OperandNames.ResourceName, "：", fn, "; ",
 						Constants.Content.OperandNames.Size, "：", f.FontSize.ToText()
 						);
-					o.Description = f.CurrentFontName;
+					o.Description = fn;
 					break;
 				case RenderCommandKind.EndInlineImage:
 					var s = (InlineImageContent)state.Operation.Operands[0].Value;
