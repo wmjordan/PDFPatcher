@@ -6,7 +6,7 @@ using PDFPatcher.Common;
 
 namespace PDFPatcher.Processor.ContentParser;
 
-internal static class PdfContentTextBuilder
+internal static class ContentTextBuilder
 {
 	const string HexDigits = "0123456789ABCDEF";
 
@@ -52,47 +52,96 @@ internal static class PdfContentTextBuilder
 		int indent = 0;
 		bool firstLine = true;
 
-		// 空白处理：扩展前一个 span（继承前一个颜色）；若无前一个 span，忽略
-		void ExtendLastSpan(int start, int length) {
-			if (spans.Count == 0) return;
-			var last = spans[spans.Count - 1];
-			if (last.Start + last.Length == start)
-				spans[spans.Count - 1] = new ColorSpan(last.Start, last.Length + length, last.PaletteColor);
+		foreach (var state in states) {
+			var op = state.Operation;
+			var info = op.Info;
+			var opColor = categoryColors[(int)info.Category];
+
+			if (formatted) {
+				if (info.IsEndScope) indent = Math.Max(0, indent - 1);
+				if (!firstLine) {
+					++lineCount;
+					EmitWhitespace("\n", sb, spans);
+				}
+				firstLine = false;
+				if (indent > 0) EmitSpaces(indent * 2, sb, spans);
+
+				for (int i = 0; i < op.Operands.Length; i++) {
+					if (i > 0) EmitWhitespace(" ", sb, spans);
+					EmitToken(op.Operands[i]);
+				}
+				// 操作数已以空白字符结尾时不再补分隔空格，避免 EI 前出现多余空格
+				if (op.Operands.Length > 0 && sb.Length > 0) {
+					char last = sb[sb.Length - 1];
+					if (last != '\n' && last != ' ') {
+						EmitWhitespace(" ", sb, spans);
+					}
+				}
+				Emit(op.Operator, opColor, sb, spans);
+
+				if (commentProvider != null) {
+					string comment = commentProvider(state);
+					if (!string.IsNullOrEmpty(comment)) {
+						Emit(" % ", commentColor, sb, spans);
+						Emit(comment, commentColor, sb, spans);
+					}
+				}
+
+				if (info.IsBeginScope) indent++;
+			}
+			else {
+				for (int i = 0; i < op.Operands.Length; i++) {
+					EmitToken(op.Operands[i]);
+					EmitWhitespace(" ", sb, spans);
+				}
+				Emit(op.Operator, opColor, sb, spans);
+				EmitWhitespace(" ", sb, spans);
+			}
 		}
 
-		void AppendSpan(int start, int length, PaletteIndex color) {
-			if (spans.Count > 0) {
-				var last = spans[spans.Count - 1];
+		return new(sb.ToString(), lineCount, spans);
+
+		// 空白处理：扩展前一个 span（继承前一个颜色）；若无前一个 span，忽略
+		void ExtendLastSpan(int start, int length, List<ColorSpan> l) {
+			if (l.Count == 0) return;
+			var last = l[l.Count - 1];
+			if (last.Start + last.Length == start)
+				l[l.Count - 1] = new ColorSpan(last.Start, last.Length + length, last.PaletteColor);
+		}
+
+		void AppendSpan(int start, int length, PaletteIndex color, List<ColorSpan> l) {
+			if (l.Count > 0) {
+				var last = l[l.Count - 1];
 				if (last.PaletteColor == color && last.Start + last.Length == start) {
-					spans[spans.Count - 1] = new ColorSpan(last.Start, last.Length + length, color);
+					l[l.Count - 1] = new ColorSpan(last.Start, last.Length + length, color);
 					return;
 				}
 			}
-			spans.Add(new ColorSpan(start, length, color));
+			l.Add(new ColorSpan(start, length, color));
 		}
 
 		// 非空白内容：创建或扩展 span
-		void Emit(string text, PaletteIndex color) {
+		void Emit(string text, PaletteIndex color, StringBuilder b, List<ColorSpan> l) {
 			if (string.IsNullOrEmpty(text)) return;
-			int start = sb.Length;
-			sb.Append(text);
-			AppendSpan(start, text.Length, color);
+			int start = b.Length;
+			b.Append(text);
+			AppendSpan(start, text.Length, color, l);
 		}
 
 		// 空白：继承前一个 span 的颜色，不创建新 span
-		void EmitWhitespace(string text) {
+		void EmitWhitespace(string text, StringBuilder b, List<ColorSpan> l) {
 			if (string.IsNullOrEmpty(text)) return;
-			int start = sb.Length;
-			sb.Append(text);
-			ExtendLastSpan(start, text.Length);
+			int start = b.Length;
+			b.Append(text);
+			ExtendLastSpan(start, text.Length, l);
 		}
 
 		// 连续空格（缩进）：直接 Append，无临时字符串
-		void EmitSpaces(int count) {
+		void EmitSpaces(int count, StringBuilder b, List<ColorSpan> l) {
 			if (count <= 0) return;
-			int start = sb.Length;
-			sb.Append(' ', count);
-			ExtendLastSpan(start, count);
+			int start = b.Length;
+			b.Append(' ', count);
+			ExtendLastSpan(start, count, l);
 		}
 
 		void EmitToken(Token token) {
@@ -103,17 +152,13 @@ internal static class PdfContentTextBuilder
 			int start = sb.Length;
 			WriteTokenText(sb, token);
 			int len = sb.Length - start;
-			if (len > 0) AppendSpan(start, len, tokenColors[(int)token.Type]);
+			if (len > 0) AppendSpan(start, len, tokenColors[(int)token.Type], spans);
 		}
 
-		void EmitNewLine() {
-			EmitWhitespace("\n");
-			++lineCount;
-		}
 		void EmitNewLineAndIndent() {
-			EmitWhitespace("\n");
+			EmitWhitespace("\n", sb, spans);
 			++lineCount;
-			if (indent > 0) EmitSpaces(indent * 2);
+			if (indent > 0) EmitSpaces(indent * 2, sb, spans);
 		}
 
 		void EmitInlineImage(InlineImageContent img) {
@@ -122,14 +167,14 @@ internal static class PdfContentTextBuilder
 			if (dict.Count > 0) {
 				bool first = true;
 				foreach (var kv in dict) {
-					if (!first) EmitWhitespace(" ");
+					if (!first) EmitWhitespace(" ", sb, spans);
 					first = false;
 
 					int keyStart = sb.Length;
 					sb.Append('/').Append(kv.Key);
-					AppendSpan(keyStart, sb.Length - keyStart, nameColor);
+					AppendSpan(keyStart, sb.Length - keyStart, nameColor, spans);
 
-					EmitWhitespace(" ");
+					EmitWhitespace(" ", sb, spans);
 					EmitToken(kv.Value);
 				}
 				// 字典结束，换行缩进后输出 ID
@@ -139,7 +184,7 @@ internal static class PdfContentTextBuilder
 			// ID 独立一行
 			int idStart = sb.Length;
 			sb.Append("ID");
-			AppendSpan(idStart, 2, idColor);
+			AppendSpan(idStart, 2, idColor, spans);
 			EmitNewLineAndIndent();
 
 			// HexBin 数据
@@ -151,63 +196,14 @@ internal static class PdfContentTextBuilder
 			if (take > 0) {
 				int dataStart = sb.Length;
 				WriteHexData(sb, data, take);
-				AppendSpan(dataStart, sb.Length - dataStart, imageColor);
+				AppendSpan(dataStart, sb.Length - dataStart, imageColor, spans);
 
 				if (data.Length > take) {
-					Emit(" % 共 " + data.Length + " 字节", commentColor);
+					Emit(" % 共 " + data.Length + " 字节", commentColor, sb, spans);
 				}
 				EmitNewLineAndIndent();
 			}
 		}
-
-		foreach (var state in states) {
-			var op = state.Operation;
-			var info = op.Info;
-			var opColor = categoryColors[(int)info.Category];
-
-			if (formatted) {
-				if (info.IsEndScope) indent = Math.Max(0, indent - 1);
-				if (!firstLine) {
-					++lineCount;
-					EmitWhitespace("\n");
-				}
-				firstLine = false;
-				if (indent > 0) EmitSpaces(indent * 2);
-
-				for (int i = 0; i < op.Operands.Length; i++) {
-					if (i > 0) EmitWhitespace(" ");
-					EmitToken(op.Operands[i]);
-				}
-				// 操作数已以空白字符结尾时不再补分隔空格，避免 EI 前出现多余空格
-				if (op.Operands.Length > 0 && sb.Length > 0) {
-					char last = sb[sb.Length - 1];
-					if (last != '\n' && last != ' ') {
-						EmitWhitespace(" ");
-					}
-				}
-				Emit(op.Operator, opColor);
-
-				if (commentProvider != null) {
-					string comment = commentProvider(state);
-					if (!string.IsNullOrEmpty(comment)) {
-						Emit(" % ", commentColor);
-						Emit(comment, commentColor);
-					}
-				}
-
-				if (info.IsBeginScope) indent++;
-			}
-			else {
-				for (int i = 0; i < op.Operands.Length; i++) {
-					EmitToken(op.Operands[i]);
-					EmitWhitespace(" ");
-				}
-				Emit(op.Operator, opColor);
-				EmitWhitespace(" ");
-			}
-		}
-
-		return new(sb.ToString(), lineCount, spans);
 	}
 
 	/// <summary>
@@ -279,21 +275,6 @@ internal static class PdfContentTextBuilder
 		}
 	}
 
-	static void WriteHexBin(StringBuilder sb, ByteSegment data) {
-		int take = Math.Min(data.Length, 100);
-		if (take == 100 && data.Length < 129) {
-			take = data.Length;
-		}
-		for (int i = 0; i < take; i++) {
-			if (i > 0) sb.Append(' ');
-			byte b = data.Buffer[data.Offset + i];
-			sb.Append(HexDigits[b >> 4]).Append(HexDigits[b & 0xF]);
-		}
-		if (data.Length > take) {
-			sb.Append(" % 忽略剩余 ").Append(data.Length - take).Append(" 字节");
-		}
-	}
-
 	static void AppendEscapedRtf(StringBuilder sb, string text, int start, int length) {
 		int end = start + length;
 		for (int i = start; i < end; i++) {
@@ -362,12 +343,12 @@ internal sealed class Palette
 }
 
 /// <summary>调色板引用：调色板 + 索引。</summary>
-internal readonly record struct PaletteIndex(Palette Palette, int Index)
+readonly record struct PaletteIndex(Palette Palette, int Index)
 {
 	public Color Color => Palette.GetColor(Index);
 }
 
 /// <summary>颜色区间，Start/Length 为纯文本中的字符偏移。</summary>
-internal readonly record struct ColorSpan(int Start, int Length, PaletteIndex PaletteColor);
+readonly record struct ColorSpan(int Start, int Length, PaletteIndex PaletteColor);
 
 readonly record struct TextWithColorSpans(string Text, int LineCount, List<ColorSpan> Spans);

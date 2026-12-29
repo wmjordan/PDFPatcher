@@ -55,7 +55,7 @@ sealed class PdfContentBox : RichTextBox
 		Func<ContentState, string> commentProvider = null) {
 		if (states == null) throw new ArgumentNullException(nameof(states));
 
-		var (text, lineCount, spans) = PdfContentTextBuilder.Build(states, scheme, formatted, commentProvider);
+		var (text, lineCount, spans) = ContentTextBuilder.Build(states, scheme, formatted, commentProvider);
 
 		_timer.Stop();
 		_scrollPending = false;
@@ -70,7 +70,7 @@ sealed class PdfContentBox : RichTextBox
 				&& lineCount <= RtfMaxLines);
 
 			if (useRtf) {
-				Rtf = PdfContentTextBuilder.BuildRtfFromSpans(text, spans);
+				Rtf = ContentTextBuilder.BuildRtfFromSpans(text, spans);
 				WordWrap = true;
 				_contentSet = true;
 				return;
