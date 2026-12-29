@@ -154,17 +154,17 @@ sealed class Token(byte[] buffer, int offset, int length, TokenType type, object
 
 	string GetDictionaryString() {
 		if (Value is Dictionary<string, Token> dict) {
-			var sb = new StringBuilder("<< ", 32);
-			sb.Append('<').Append('<').Append(' ');
+			var sb = new StringBuilder("<<", 32);
 			foreach (var kvp in dict) {
+				if (sb.Length > 2) {
+				sb.Append(' ');
+				}
 				// 1. 输出 Key：手动补上斜杠，然后输出名称字符串
-				sb.Append('/');
-				sb.Append(kvp.Key);
-				sb.Append(' ');
-
 				// 2. 输出 Value：递归调用
-				sb.Append(kvp.Value.ToString());
-				sb.Append(' ');
+				sb.Append('/')
+					.Append(kvp.Key)
+					.Append(' ')
+					.Append(kvp.Value.ToString());
 			}
 			return sb.Append('>').Append('>').ToString();
 		}
