@@ -4,6 +4,7 @@ using System.Drawing.Imaging;
 using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
+using PDFPatcher.Common;
 
 namespace PDFPatcher.Processor.Imaging
 {
@@ -52,6 +53,129 @@ namespace PDFPatcher.Processor.Imaging
 			}
 		}
 
+		static readonly byte[] IccIdentifier = System.Text.Encoding.ASCII.GetBytes("ICC_PROFILE\0");
+		public static void EmbedIccProfile(byte[] jpegBytes, byte[] newIccProfile, Stream output) {
+			if (jpegBytes == null || jpegBytes.Length < 4
+				|| jpegBytes[0] != 0xFF || jpegBytes[1] != 0xD8)
+				throw new ArgumentException("输入不是以 SOI 开头的 JPEG 字节流。");
+
+			// 1. 构造新的 ICC APP2 段序列（可能多段）
+			byte[] newIccSegments = BuildIccApp2Segments(newIccProfile);
+
+			// 2. 遍历 SOI 之后的标记段，丢弃旧 ICC APP2，在正确位置插入新段
+			output.Write(jpegBytes, 0, 2); // 写入 SOI
+
+			int pos = 2;
+			bool inserted = false;
+
+			while (pos < jpegBytes.Length - 1) {
+				// 到达 SOS，停止扫描，直接拼接剩余全部数据
+				if (jpegBytes[pos] == 0xFF && jpegBytes[pos + 1] == 0xDA) {
+					if (!inserted) {
+						output.Write(newIccSegments);
+					}
+					output.Write(jpegBytes, pos, jpegBytes.Length - pos);
+					return;
+				}
+
+				// 独立的标记（无长度字段，如 RST、TEM），原样写入
+				if (jpegBytes[pos] == 0xFF && IsStandaloneMarker(jpegBytes[pos + 1])) {
+					output.WriteByte(0xFF);
+					output.WriteByte(jpegBytes[pos + 1]);
+					pos += 2;
+					continue;
+				}
+
+				// 需要长度字段的段
+				if (jpegBytes[pos] == 0xFF && pos + 3 < jpegBytes.Length) {
+					byte marker = jpegBytes[pos + 1];
+					int segLen = (jpegBytes[pos + 2] << 8) | jpegBytes[pos + 3];
+					int totalLen = 2 + segLen; // 包括 FFxx 两个字节
+
+					if (pos + totalLen > jpegBytes.Length) {
+						throw new InvalidDataException("JPEG 段长度越界，文件可能已损坏。");
+					}
+
+					bool isApp0Jfif = marker == 0xE0 && IsJfifSegment(jpegBytes, pos, totalLen);
+					bool isOldIccApp2 = marker == 0xE2 && IsIccApp2Segment(jpegBytes, pos, totalLen);
+
+					// 在 APP0 之后（或没有 APP0 时在 SOI 之后）的“第一个非 APP0 段”之前插入
+					if (!inserted && !isApp0Jfif) {
+						output.Write(newIccSegments);
+						inserted = true;
+					}
+
+					if (!isOldIccApp2)
+						output.Write(jpegBytes, pos, totalLen);
+
+					pos += totalLen;
+					continue;
+				}
+
+				// 无法识别的字节，安全兜底：原样写入剩余数据
+				output.Write(jpegBytes, pos, jpegBytes.Length - pos);
+				break;
+			}
+
+			// 如果始终没有遇到 SOS 且尚未插入，补插在已写入内容之后
+			if (!inserted) {
+				output.Write(newIccSegments);
+			}
+		}
+
+		// —— 构造 APP2 段序列（与之前一致，支持 Profile 大于 65519 字节时的分块）——
+		static byte[] BuildIccApp2Segments(byte[] iccProfile) {
+			const int MAX_ICC_DATA_PER_SEGMENT = 65533 - 14;
+
+			if (iccProfile == null || iccProfile.Length == 0)
+				return [];
+
+			var chunks = new List<byte[]>();
+			for (int offset = 0; offset < iccProfile.Length; offset += MAX_ICC_DATA_PER_SEGMENT) {
+				int len = Math.Min(MAX_ICC_DATA_PER_SEGMENT, iccProfile.Length - offset);
+				var chunk = new byte[len];
+				Buffer.BlockCopy(iccProfile, offset, chunk, 0, len);
+				chunks.Add(chunk);
+			}
+
+			using var ms = new MemoryStream();
+			for (int i = 0; i < chunks.Count; i++) {
+				ms.WriteByte(0xFF);
+				ms.WriteByte(0xE2);
+
+				int segLen = 2 + 12 + 2 + chunks[i].Length;
+				ms.WriteByte((byte)(segLen >> 8));
+				ms.WriteByte((byte)(segLen & 0xFF));
+
+				ms.Write(IccIdentifier, 0, 12);
+				ms.WriteByte((byte)(i + 1));
+				ms.WriteByte((byte)chunks.Count);
+				ms.Write(chunks[i]);
+			}
+			return ms.ToArray();
+		}
+
+		// —— 辅助判断方法 ——
+		private static bool IsStandaloneMarker(byte marker) {
+			// RST0-RST7: D0-D7；TEM: 01
+			return (marker >= 0xD0 && marker <= 0xD7) || marker == 0x01;
+		}
+
+		private static bool IsJfifSegment(byte[] data, int pos, int totalLen) {
+			// APP0 数据体以 "JFIF\0" 开头
+			return totalLen >= 2 + 5
+				&& data[pos + 4] == 'J' && data[pos + 5] == 'F'
+				&& data[pos + 6] == 'I' && data[pos + 7] == 'F'
+				&& data[pos + 8] == 0x00;
+		}
+
+		private static bool IsIccApp2Segment(byte[] data, int pos, int totalLen) {
+			// APP2 数据体以 "ICC_PROFILE\0" 开头
+			if (totalLen < 2 + 12) return false;
+			for (int i = 0; i < 12; i++)
+				if (data[pos + 4 + i] != IccIdentifier[i]) return false;
+			return true;
+		}
 		internal static bool TryGetExifOrientation(string fileName, out ushort b) {
 			try {
 				using (var r = new ExifReader(fileName)) {

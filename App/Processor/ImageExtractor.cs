@@ -279,7 +279,22 @@ namespace PDFPatcher.Processor
 			}
 			else {
 				using (FileStream f = new FileStream(n, FileMode.Create)) {
-					f.Write(bytes, 0, bytes.Length);
+					if (info.ICCProfile != null && info.ExtName == Constants.FileExtensions.Jpg) {
+						JpgHelper.EmbedIccProfile(bytes, info.ICCProfile, f);
+						Tracker.TraceMessage(Tracker.Category.Alert, "图片 " + n + " 需要反相处理才能得到正确的图像");
+						f.Flush();
+						f.Seek(0, SeekOrigin.Begin);
+						using (var bmp = new FreeImageBitmap(f, FREE_IMAGE_FORMAT.FIF_JPEG, FREE_IMAGE_LOAD_FLAGS.JPEG_CMYK)) {
+							bmp.Invert();
+							f.Close();
+							bmp.Save(new FilePath(n).ChangeExtension(Constants.FileExtensions.Tiff),
+								FREE_IMAGE_FORMAT.FIF_TIFF,
+								FREE_IMAGE_SAVE_FLAGS.TIFF_CMYK | FREE_IMAGE_SAVE_FLAGS.TIFF_DEFLATE);
+						}
+					}
+					else {
+						f.Write(bytes, 0, bytes.Length);
+					}
 				}
 				if (info.ExtName == Constants.FileExtensions.Jpg) {
 					if (info.Mask != null) {

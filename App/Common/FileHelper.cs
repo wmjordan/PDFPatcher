@@ -260,6 +260,11 @@ static class FileHelper
 		return source;
 	}
 
+	public static TStream Write<TStream>(this TStream stream, byte[] bytes) where TStream : Stream {
+		stream.Write(bytes, 0, bytes.Length);
+		return stream;
+	}
+
 	static class LocaleInfo
 	{
 		public static readonly Func<string, string, System.Globalization.CompareOptions, int> StringComparer = System.Globalization.CultureInfo.CurrentCulture.CompareInfo.Compare;

@@ -425,7 +425,9 @@ namespace PDFPatcher.Processor.Imaging
 			var colorspace = (PdfArray)cs;
 			// todo: 是否需要将所有 ColorSpace 换成 PaletteColorSpace
 			if (PdfName.ICCBASED.Equals(colorspace.GetAsName(0))) {
-				info.ColorSpace = ((PRStream)colorspace.GetDirectObject(1)).GetAsName(PdfName.ALTERNATE);
+				var iccs = (PRStream)colorspace.GetDirectObject(1);
+				info.ColorSpace = iccs.GetAsName(PdfName.ALTERNATE);
+				info.ICCProfile = PdfReader.GetStreamBytes(iccs);
 				return;
 			}
 			if (PdfName.INDEXED.Equals(colorspace.GetAsName(0))) {
