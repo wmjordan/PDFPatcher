@@ -49,14 +49,7 @@ sealed partial class PagePropertyForm : DraggableForm
 		if (t == _OpPage) {
 			if (_opLoaded) { return; }
 			using (var p = new Processor.ContentParser.ContentProcessor(_document)) {
-				_OpBox.SetContent(p.Process(PageNumber - 1), null, true, s => s.Operation.Kind switch {
-					RenderCommandKind.ShowText
-						or RenderCommandKind.MoveToNextLineAndShowText
-						or RenderCommandKind.NextLineShowText
-						or RenderCommandKind.ShowTextWithSpacing => s.Text.Replace("\n", "\\n"),
-					RenderCommandKind.SetFont => s.GraphicsState.CurrentFontName,
-					_ => null,
-				});
+				_OpBox.SetContent(p.Process(PageNumber - 1), null, true);
 			}
 			_opLoaded = true;
 		}

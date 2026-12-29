@@ -133,6 +133,19 @@ sealed class ContentProcessor(Document document) : IDisposable
 					// 调用处理 XObject 的方法
 					ProcessXObject(op.GetStringOperand(0));
 					break;
+
+				case RenderCommandKind.BeginMarkedContentWithProps:
+					if (op.Operands.Length == 2
+						&& op.Operands[1].Type == TokenType.Dictionary
+						&& op.Operands[1].Value is Dictionary<string, Token> d
+						&& d.TryGetValue("ActualText", out var t)
+						&& t.Type.CeqAny(TokenType.String, TokenType.HexString)) {
+						_state.Text = t.AsString();
+					}
+					else {
+						_state.Text = null;
+					}
+					break;
 				//case RenderCommandKind.EndInlineImage: // EI
 				//	ProcessInlineImage((InlineImageContent)op.Operands[0].Value);
 				//	break;

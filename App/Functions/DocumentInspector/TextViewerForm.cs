@@ -84,16 +84,7 @@ namespace PDFPatcher.Functions
 			_TextBox.Clear();
 			_TextBox.BackColor = Color.FloralWhite;
 			using var cp = new ContentProcessor(_obj.OwnerDocument.Document);
-			_TextBox.SetContent(cp.Process(_Data, _ResFactory(_obj)),
-				formatted: true,
-				commentProvider: s => s.Operation.Kind switch {
-					RenderCommandKind.ShowText
-						or RenderCommandKind.MoveToNextLineAndShowText
-						or RenderCommandKind.NextLineShowText
-						or RenderCommandKind.ShowTextWithSpacing => s.Text.Replace("\n", "\\n"),
-					RenderCommandKind.SetFont => s.GraphicsState.CurrentFontName,
-					_ => null,
-				});
+			_TextBox.SetContent(cp.Process(_Data, _ResFactory(_obj)), formatted: true);
 			_ReformatButton.Enabled = false;
 		}
 	}

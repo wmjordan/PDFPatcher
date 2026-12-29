@@ -497,6 +497,9 @@ public sealed class DocumentObject : IHierarchicalObject<DocumentObject>
 						}
 					}
 					break;
+				case RenderCommandKind.BeginMarkedContentWithProps:
+					o.Description = state.GraphicsState.Text;
+					goto default;
 				case RenderCommandKind.SetFont:
 					var f = state.GraphicsState;
 					o.FriendlyValue = String.Concat(

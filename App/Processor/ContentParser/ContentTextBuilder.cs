@@ -24,6 +24,7 @@ internal static class PdfContentTextBuilder
 		bool formatted = false,
 		Func<ContentState, string> commentProvider = null) {
 		scheme ??= new RtfColorScheme();
+		commentProvider ??= DefaultCommentProvider;
 		var palette = new Palette();
 
 		// 在循环外缓存颜色 → PaletteIndex 映射，避免热路径中的 Dictionary 查找
@@ -308,6 +309,18 @@ internal static class PdfContentTextBuilder
 			if (ch >= 0x20 && ch <= 0x7E) { sb.Append(ch); continue; }
 			sb.Append(@"\u").Append((short)ch).Append('?');
 		}
+	}
+
+	static string DefaultCommentProvider(ContentState s) {
+		return s.Operation.Kind switch {
+			RenderCommandKind.ShowText
+				or RenderCommandKind.MoveToNextLineAndShowText
+				or RenderCommandKind.NextLineShowText
+				or RenderCommandKind.ShowTextWithSpacing => s.Text.Replace("\n", "\\n"),
+			RenderCommandKind.BeginMarkedContentWithProps => s.Text?.Replace("\n", "\\n"),
+			RenderCommandKind.SetFont => s.GraphicsState.CurrentFontName,
+			_ => null,
+		};
 	}
 }
 /// <summary>
