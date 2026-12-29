@@ -1,40 +1,23 @@
 ﻿using System;
 using iTextSharp.text.pdf.parser;
 
-namespace PDFPatcher.Model
+namespace PDFPatcher.Model;
+
+sealed class GraphicsState
 {
-	internal sealed class GraphicsState
-	{
-		internal Matrix TransMatrix { get; set; }
-		internal float CharacterSpacing { get; set; }
-		internal float WordSpacing { get; set; }
-		internal float HorizontalScaling { get; set; }
-		internal float Leading { get; set; }
-		internal int FontID { get; set; }
-		internal FontInfo Font { get; set; }
-		internal float FontSize { get; set; }
-		internal int RenderMode { get; set; }
-		internal float Rise { get; set; }
-		internal bool KnockOut { get; set; }
+	public Matrix TransMatrix { get; set; } = new Matrix();
+	public float CharacterSpacing { get; set; }
+	public float WordSpacing { get; set; }
+	public float HorizontalScaling { get; set; } = 1.0f;
+	public float Leading { get; set; }
+	public int FontID { get; set; }
+	public FontInfo Font { get; set; }
+	public float FontSize { get; set; }
+	public int RenderMode { get; set; }
+	public float Rise { get; set; }
+	public bool KnockOut { get; set; } = true;
 
-		/**
-         * Constructs a new Graphics State object with the default values.
-         */
-		public GraphicsState() {
-			TransMatrix = new Matrix();
-			CharacterSpacing = 0;
-			WordSpacing = 0;
-			HorizontalScaling = 1.0f;
-			Leading = 0;
-			Font = null;
-			FontSize = 0;
-			RenderMode = 0;
-			Rise = 0;
-			KnockOut = true;
-		}
-
-		public GraphicsState Copy() {
-			return MemberwiseClone() as GraphicsState;
-		}
+	public GraphicsState Copy() {
+		return MemberwiseClone() as GraphicsState;
 	}
 }

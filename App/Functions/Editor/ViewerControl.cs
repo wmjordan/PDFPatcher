@@ -1303,7 +1303,7 @@ internal sealed class ViewerControl : ImageBoxEx
 
 		if (Document is not null) {
 			if (options.ContentDirection == ContentDirection.Auto) {
-				var layout = (Document?.Trailer.Get<PdfDictionary>(PdfNames.Root)?[new PdfName("PageLayout")] as PdfName)?.Name;
+				var layout = Document?.Trailer.Get<PdfDictionary>(PdfNames.Root).Get<PdfName>("PageLayout")?.Name;
 				ContentDirection = layout == "TwoColumnRight" || layout == "TwoPageRight"
 					? ContentDirection.RightToLeft
 					: ContentDirection.TopToDown;
