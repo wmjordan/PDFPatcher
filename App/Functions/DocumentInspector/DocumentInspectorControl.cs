@@ -591,6 +591,8 @@ public sealed partial class DocumentInspectorControl : FunctionControl, IDocumen
 							s.Push(o.TryGetPdfObject<PdfDictionary>().Get<PdfDictionary>(PdfNames.Resources));
 							return s;
 						}
+					: n.Parent?.Name == "CharProcs" && n.Parent.Parent.TryGetPdfObject<PdfDictionary>().Get<PdfName>(PdfNames.Subtype)?.Equals(PdfNames.Type3) == true
+						? o => new Processor.ContentParser.ResourceStack(null)
 						: null;
 				using var f = new TextViewerForm(s.GetBytes(), true, n, resFactory);
 				f.ShowDialog(FindForm());
