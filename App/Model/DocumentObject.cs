@@ -489,8 +489,10 @@ public sealed class DocumentObject : IHierarchicalObject<DocumentObject>
 								var d = new DocumentObject(container.OwnerDocument, o, (++i).ToText(), ti);
 								if (ti.Type == TokenType.String || ti.Type == TokenType.HexString) {
 									d.FriendlyValue = ti.Value.ToString();
+									if (state.GraphicsState.CurrentFont != null) {
 									state.GraphicsState.CurrentFont.DecodeText(ti.Buffer, ti.Offset, ti.Length, sb.Clear());
 									d.Description = sb.ToString();
+								}
 								}
 								o._Children.Add(d);
 							}
